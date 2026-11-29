@@ -43,6 +43,23 @@
                     <input type="text" th:field="*{observations}" class="form-control"
                            placeholder="Bon de commande client, conditions de livraison…">
                 </div>
+                <div class="col-md-8">
+                    <label for="lieuLivraison" class="form-label"><i class="bi bi-geo-alt"></i> Lieu de livraison</label>
+                    <input type="text" th:field="*{lieuLivraison}" class="form-control" maxlength="255"
+                           placeholder="Adresse, quartier, ville… (vide : retrait sur place)"
+                           th:classappend="${#fields.hasErrors('lieuLivraison')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{lieuLivraison}">Erreur</div>
+                </div>
+                <div class="col-md-4">
+                    <label for="fraisLivraison" class="form-label"><i class="bi bi-truck"></i>
+                        <span th:text="|Frais de livraison${ht}|">Frais de livraison HT</span></label>
+                    <div class="input-group">
+                        <input type="number" step="0.01" min="0" th:field="*{fraisLivraison}" class="form-control text-end"
+                               placeholder="Aucun" th:classappend="${#fields.hasErrors('fraisLivraison')} ? 'is-invalid'">
+                        <span class="input-group-text">MGA</span>
+                        <div class="invalid-feedback" th:errors="*{fraisLivraison}">Erreur</div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -56,8 +73,9 @@
                     <i class="bi bi-plus-lg"></i> Ajouter un article</button>
             </div>
             <p class="small text-muted mb-3">
-                Prix catalogue HT. Remise autorisée sans contrôle : jusqu'à
-                <strong th:text="${parametre.remiseMaxVendeur.stripTrailingZeros().toPlainString()} + ' %'">10 %</strong>.
+                Laissez le prix négocié vide pour vendre au prix officiel ; sinon la remise est calculée
+                à partir du prix négocié. Remise autorisée sans contrôle : jusqu'à
+                <strong th:text="${@nombres.qte(parametre.remiseMaxVendeur)} + ' %'">10 %</strong>.
                 Au-delà, la vente sera contrôlée par un CHECKER avant facturation.
             </p>
 
@@ -69,22 +87,24 @@
                     <tr>
                         <th style="min-width:260px">Article</th>
                         <th class="text-end" style="width:110px">Stock</th>
-                        <th class="text-end" style="width:130px">Prix HT</th>
+                        <th class="text-end" style="width:130px" th:text="|Prix officiel${ht}|">Prix officiel HT</th>
+                        <th class="text-end" style="width:150px" th:text="|Prix négocié${ht}|">Prix négocié HT</th>
                         <th class="text-end" style="width:120px">Quantité</th>
-                        <th class="text-end" style="width:110px">Remise %</th>
-                        <th class="text-end" style="width:140px">Montant HT</th>
+                        <th class="text-end" style="width:90px">Remise</th>
+                        <th class="text-end" style="width:140px" th:text="|Montant${ht}|">Montant HT</th>
                         <th style="width:50px"></th>
                     </tr>
                     </thead>
                     <tbody>
                     <tr th:each="l, it : *{lignes}" class="ligne">
                         <td>
-                            <select th:field="*{lignes[__${it.index}__].articleId}" class="form-select form-select-sm champ-article" data-recherche="Référence ou désignation"
+                            <select th:field="*{lignes[__${it.index}__].articleId}" class="form-select form-select-sm champ-article" data-unique="article" data-recherche="Référence ou désignation"
                                     th:classappend="${#fields.hasErrors('lignes[__${it.index}__].articleId')} ? 'is-invalid'">
                                 <option value="">— Choisir —</option>
                                 <option th:each="a : ${articles}" th:value="${a.id}"
-                                        th:attr="data-prix=${a.prixVenteHt}, data-stock=${stocks[a.id]}, data-unite=${a.unite.libelle},
-                                                data-detail='Stock ' + ${stocks[a.id] != null ? stocks[a.id].stripTrailingZeros().toPlainString() : '0'} + ' ' + ${a.unite.libelle} + ' · ' + ${#numbers.formatDecimal(a.prixVenteHt, 1, 'WHITESPACE', 0, 'COMMA')} + ' MGA HT'"
+                                        th:attr="data-prix=${a.prixVenteHt}, data-stock=${stocks[a.id]}, data-unite=${a.unite.libelle}"
+                                                th:with="stockAffiche=${stocks[a.id] != null} ? ${@nombres.qte(stocks[a.id])} : '0'"
+                                                th:data-detail="'Stock ' + ${stockAffiche} + ' ' + ${a.unite.libelle} + ' · ' + ${#numbers.formatDecimal(a.prixVenteHt, 1, 'WHITESPACE', 2, 'COMMA')} + ' MGA' + ${ht}"
                                         th:text="${a.reference} + ' — ' + ${a.designation}">Article</option>
                             </select>
                             <div class="invalid-feedback" th:errors="*{lignes[__${it.index}__].articleId}">Erreur</div>
@@ -92,17 +112,18 @@
                         <td class="text-end small stock">—</td>
                         <td class="text-end prix">—</td>
                         <td>
+                            <input type="number" step="0.01" min="0" th:field="*{lignes[__${it.index}__].prixNegocie}"
+                                   class="form-control form-control-sm text-end champ-prix-negocie" placeholder="Officiel"
+                                   th:classappend="${#fields.hasErrors('lignes[__${it.index}__].prixNegocie')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{lignes[__${it.index}__].prixNegocie}">Erreur</div>
+                        </td>
+                        <td>
                             <input type="number" step="0.001" min="0" th:field="*{lignes[__${it.index}__].quantite}"
                                    class="form-control form-control-sm text-end champ-quantite"
                                    th:classappend="${#fields.hasErrors('lignes[__${it.index}__].quantite')} ? 'is-invalid'">
                             <div class="invalid-feedback" th:errors="*{lignes[__${it.index}__].quantite}">Erreur</div>
                         </td>
-                        <td>
-                            <input type="number" step="0.01" min="0" max="100" th:field="*{lignes[__${it.index}__].remisePct}"
-                                   class="form-control form-control-sm text-end champ-remise"
-                                   th:classappend="${#fields.hasErrors('lignes[__${it.index}__].remisePct')} ? 'is-invalid'">
-                            <div class="invalid-feedback" th:errors="*{lignes[__${it.index}__].remisePct}">Erreur</div>
-                        </td>
+                        <td class="text-end small text-nowrap remise">—</td>
                         <td class="text-end montant">0</td>
                         <td class="text-end">
                             <button type="button" class="btn btn-sm btn-outline-danger supprimer-ligne" title="Retirer">
@@ -111,11 +132,15 @@
                     </tr>
                     </tbody>
                     <tfoot>
-                    <tr><td colspan="5" class="text-end">Total HT</td>
+                    <!-- frais de livraison : ligne visible seulement s'il y en a (gere par vente.js) -->
+                    <tr class="d-none" id="ligne-frais-livraison"><td colspan="6" class="text-end">Frais de livraison</td>
+                        <td class="text-end text-nowrap"><span id="total-frais-livraison">0</span> MGA</td><td></td></tr>
+                    <!-- TVA 0 % : lignes HT et TVA masquees (gardees pour vente.js), seul le total reste -->
+                    <tr th:classappend="${tvaApplicable} ? '' : 'd-none'"><td colspan="6" class="text-end">Total HT</td>
                         <td class="text-end text-nowrap"><span id="total-ht">0</span> MGA</td><td></td></tr>
-                    <tr class="text-muted"><td colspan="5" class="text-end">TVA <span th:text="${parametre.tauxTva.stripTrailingZeros().toPlainString()}">20</span> %</td>
+                    <tr class="text-muted" th:classappend="${tvaApplicable} ? '' : 'd-none'"><td colspan="6" class="text-end">TVA <span th:text="${@nombres.qte(parametre.tauxTva)}">20</span> %</td>
                         <td class="text-end text-nowrap"><span id="total-tva">0</span> MGA</td><td></td></tr>
-                    <tr class="fw-semibold fs-6"><td colspan="5" class="text-end">Total TTC</td>
+                    <tr class="fw-semibold fs-6"><td colspan="6" class="text-end" th:text="|Total${ttc}|">Total TTC</td>
                         <td class="text-end text-nowrap"><span id="total-ttc">0</span> MGA</td><td></td></tr>
                     </tfoot>
                 </table>
@@ -142,18 +167,20 @@
 <template id="modele-ligne">
     <tr class="ligne">
         <td>
-            <select data-champ="articleId" class="form-select form-select-sm champ-article" data-recherche="Référence ou désignation">
+            <select data-champ="articleId" class="form-select form-select-sm champ-article" data-unique="article" data-recherche="Référence ou désignation">
                 <option value="">— Choisir —</option>
                 <option th:each="a : ${articles}" th:value="${a.id}"
-                        th:attr="data-prix=${a.prixVenteHt}, data-stock=${stocks[a.id]}, data-unite=${a.unite.libelle},
-                                                data-detail='Stock ' + ${stocks[a.id] != null ? stocks[a.id].stripTrailingZeros().toPlainString() : '0'} + ' ' + ${a.unite.libelle} + ' · ' + ${#numbers.formatDecimal(a.prixVenteHt, 1, 'WHITESPACE', 0, 'COMMA')} + ' MGA HT'"
+                        th:attr="data-prix=${a.prixVenteHt}, data-stock=${stocks[a.id]}, data-unite=${a.unite.libelle}"
+                                                th:with="stockAffiche=${stocks[a.id] != null} ? ${@nombres.qte(stocks[a.id])} : '0'"
+                                                th:data-detail="'Stock ' + ${stockAffiche} + ' ' + ${a.unite.libelle} + ' · ' + ${#numbers.formatDecimal(a.prixVenteHt, 1, 'WHITESPACE', 2, 'COMMA')} + ' MGA' + ${ht}"
                         th:text="${a.reference} + ' — ' + ${a.designation}">Article</option>
             </select>
         </td>
         <td class="text-end small stock">—</td>
         <td class="text-end prix">—</td>
+        <td><input type="number" step="0.01" min="0" data-champ="prixNegocie" class="form-control form-control-sm text-end champ-prix-negocie" placeholder="Officiel"></td>
         <td><input type="number" step="0.001" min="0" data-champ="quantite" class="form-control form-control-sm text-end champ-quantite"></td>
-        <td><input type="number" step="0.01" min="0" max="100" value="0" data-champ="remisePct" class="form-control form-control-sm text-end champ-remise"></td>
+        <td class="text-end small text-nowrap remise">—</td>
         <td class="text-end montant">0</td>
         <td class="text-end">
             <button type="button" class="btn btn-sm btn-outline-danger supprimer-ligne" title="Retirer"><i class="bi bi-trash"></i></button>

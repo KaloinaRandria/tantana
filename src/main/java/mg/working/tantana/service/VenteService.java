@@ -86,8 +86,12 @@ public class VenteService {
         form.setVersion(vente.getVersion());
         form.setClientId(vente.getClient().getId());
         form.setObservations(vente.getObservations());
+        form.setLieuLivraison(vente.getLieuLivraison());
+        form.setFraisLivraison(vente.isAvecFraisLivraison() ? Nombres.sansZeros(vente.getFraisLivraison()) : null);
         vente.getLignes().forEach(l -> form.getLignes().add(
-                new LigneVenteForm(l.getArticle().getId(), l.getQuantite(), l.getRemisePct())));
+                new LigneVenteForm(l.getArticle().getId(),
+                        Nombres.sansZeros(l.getQuantite()),
+                        l.isPrixNegocie() ? Nombres.sansZeros(l.getPrixUnitaireHt()) : null)));
         return form;
     }
 
@@ -128,6 +132,9 @@ public class VenteService {
 
         vente.setClient(client);
         vente.setObservations(texte(form.getObservations()));
+        vente.setLieuLivraison(texte(form.getLieuLivraison()));
+        vente.setFraisLivraison(form.getFraisLivraison() == null ? BigDecimal.ZERO
+                : form.getFraisLivraison().setScale(2, java.math.RoundingMode.HALF_UP));
         vente.setTauxTva(parametreService.obtenir().getTauxTva());
         vente.setDateVente(LocalDate.now());
         synchroniserLignes(form.getLignes(), vente);
@@ -304,8 +311,14 @@ public class VenteService {
                 ligne.setArticle(article);
                 vente.ajouterLigne(ligne);
             }
-            // prix toujours relu dans le catalogue, jamais pris du navigateur
-            ligne.appliquer(article.getPrixVenteHt(), saisie.getRemisePct(), saisie.getQuantite());
+            if (saisie.getPrixNegocie() != null && saisie.getPrixNegocie().compareTo(article.getPrixVenteHt()) > 0) {
+                throw new RegleMetierException("lignes[" + i + "].prixNegocie",
+                        "Le prix négocié ne peut pas dépasser le prix officiel ("
+                                + Montants.ariary(article.getPrixVenteHt()) + ")");
+            }
+            // prix officiel toujours relu dans le catalogue, jamais pris du navigateur ;
+            // la remise est deduite du prix negocie (vide = prix officiel)
+            ligne.appliquer(article.getPrixVenteHt(), saisie.getPrixNegocie(), saisie.getQuantite());
         }
         vente.getLignes().removeIf(l -> !vus.contains(l.getArticle().getId()));
     }
