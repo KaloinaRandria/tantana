@@ -39,3 +39,6 @@ src/main/resources/application-secret.properties
 !**/*secret*.properties.example
 .env
 .env.*
+
+### Graphify ###
+graphify-out/
