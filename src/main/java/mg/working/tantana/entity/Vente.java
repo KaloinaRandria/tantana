@@ -64,6 +64,21 @@ public class Vente {
     @Column(name = "frais_livraison", nullable = false, precision = 18, scale = 2)
     private BigDecimal fraisLivraison = BigDecimal.ZERO;
 
+    /** Date a laquelle la livraison est prevue (obligatoire si un lieu est renseigne). */
+    @Column(name = "date_livraison_prevue")
+    private LocalDate dateLivraisonPrevue;
+
+    /** Suivi de la livraison ; null = pas de livraison (retrait sur place). */
+    @Column(name = "statut_livraison_id")
+    private StatutLivraison statutLivraison;
+
+    @Column(name = "date_livraison_effective")
+    private LocalDate dateLivraisonEffective;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "livraison_confirmee_par_id")
+    private Utilisateur livraisonConfirmeePar;
+
     @Column(name = "total_brut_ht", nullable = false, precision = 18, scale = 2)
     private BigDecimal totalBrutHt = BigDecimal.ZERO;
 
@@ -208,6 +223,21 @@ public class Vente {
     }
 
     /** Libelle court : numero de facture, ou « Brouillon n° id ». */
+    /** Livraison encore attendue (facturee ou non). */
+    public boolean isALivrer() {
+        return statutLivraison == StatutLivraison.A_LIVRER;
+    }
+
+    /** Date prevue depassee alors que la livraison n'est pas faite. */
+    public boolean isLivraisonEnRetard() {
+        return isALivrer() && dateLivraisonPrevue != null && dateLivraisonPrevue.isBefore(LocalDate.now());
+    }
+
+    /** La livraison peut etre confirmee, reportee ou annulee : facture emise, livraison attendue. */
+    public boolean isLivraisonModifiable() {
+        return isALivrer() && statut == StatutVente.VALIDEE;
+    }
+
     public String getLibelle() {
         return numero != null ? numero : "Brouillon n° " + id;
     }

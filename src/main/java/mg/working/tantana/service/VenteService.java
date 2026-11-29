@@ -9,6 +9,7 @@ import mg.working.tantana.entity.Client;
 import mg.working.tantana.entity.LigneVente;
 import mg.working.tantana.entity.Parametre;
 import mg.working.tantana.entity.StatutVente;
+import mg.working.tantana.entity.StatutLivraison;
 import mg.working.tantana.entity.Stock;
 import mg.working.tantana.entity.Utilisateur;
 import mg.working.tantana.entity.Vente;
@@ -26,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -88,6 +90,7 @@ public class VenteService {
         form.setObservations(vente.getObservations());
         form.setLieuLivraison(vente.getLieuLivraison());
         form.setFraisLivraison(vente.isAvecFraisLivraison() ? Nombres.sansZeros(vente.getFraisLivraison()) : null);
+        form.setDateLivraisonPrevue(vente.getDateLivraisonPrevue());
         vente.getLignes().forEach(l -> form.getLignes().add(
                 new LigneVenteForm(l.getArticle().getId(),
                         Nombres.sansZeros(l.getQuantite()),
@@ -135,6 +138,7 @@ public class VenteService {
         vente.setLieuLivraison(texte(form.getLieuLivraison()));
         vente.setFraisLivraison(form.getFraisLivraison() == null ? BigDecimal.ZERO
                 : form.getFraisLivraison().setScale(2, java.math.RoundingMode.HALF_UP));
+        appliquerLivraison(form, vente);
         vente.setTauxTva(parametreService.obtenir().getTauxTva());
         vente.setDateVente(LocalDate.now());
         synchroniserLignes(form.getLignes(), vente);
@@ -202,6 +206,80 @@ public class VenteService {
         vente.setControleur(controleur);
         vente.setDateControle(LocalDateTime.now());
         vente.setCommentaireControle(commentaire.trim());
+        return vente;
+    }
+
+    // ===================== Livraison =====================
+
+    /**
+     * Lieu renseigne : livraison suivie (A_LIVRER) a une date prevue, aujourd'hui au plus tot.
+     * Lieu vide : retrait sur place, aucun suivi.
+     */
+    private void appliquerLivraison(VenteForm form, Vente vente) {
+        if (vente.getLieuLivraison() == null) {
+            vente.setDateLivraisonPrevue(null);
+            vente.setStatutLivraison(null);
+            return;
+        }
+        LocalDate prevue = form.getDateLivraisonPrevue();
+        if (prevue == null) {
+            throw new RegleMetierException("dateLivraisonPrevue", "Indiquez la date de livraison prévue");
+        }
+        if (prevue.isBefore(LocalDate.now())) {
+            throw new RegleMetierException("dateLivraisonPrevue", "La date prévue ne peut pas être passée");
+        }
+        vente.setDateLivraisonPrevue(prevue);
+        vente.setStatutLivraison(StatutLivraison.A_LIVRER);
+    }
+
+    /** La marchandise a ete remise au client : date effective entre la facture et aujourd'hui. */
+    @Transactional
+    public Vente confirmerLivraison(Long id, LocalDate dateEffective, String username) {
+        Vente vente = venteALivrer(id);
+        LocalDate date = dateEffective == null ? LocalDate.now() : dateEffective;
+        if (date.isAfter(LocalDate.now())) {
+            throw new RegleMetierException("La date de livraison ne peut pas être dans le futur.");
+        }
+        if (date.isBefore(vente.getDateVente())) {
+            throw new RegleMetierException("La livraison ne peut pas précéder la facture ("
+                    + vente.getDateVente().format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) + ").");
+        }
+        vente.setStatutLivraison(StatutLivraison.LIVREE);
+        vente.setDateLivraisonEffective(date);
+        vente.setLivraisonConfirmeePar(utilisateur(username));
+        return vente;
+    }
+
+    /** Nouvelle date prevue (aujourd'hui au plus tot). La facture, elle, ne change pas. */
+    @Transactional
+    public Vente reporterLivraison(Long id, LocalDate nouvelleDate) {
+        Vente vente = venteALivrer(id);
+        if (nouvelleDate == null) {
+            throw new RegleMetierException("Indiquez la nouvelle date de livraison.");
+        }
+        if (nouvelleDate.isBefore(LocalDate.now())) {
+            throw new RegleMetierException("La nouvelle date ne peut pas être passée.");
+        }
+        vente.setDateLivraisonPrevue(nouvelleDate);
+        return vente;
+    }
+
+    /** Le client retire finalement sur place : plus de livraison attendue. */
+    @Transactional
+    public Vente annulerLivraison(Long id, String username) {
+        Vente vente = venteALivrer(id);
+        vente.setStatutLivraison(StatutLivraison.ANNULEE);
+        vente.setLivraisonConfirmeePar(utilisateur(username));
+        return vente;
+    }
+
+    private Vente venteALivrer(Long id) {
+        Vente vente = trouverAvecDetails(id);
+        if (!vente.isLivraisonModifiable()) {
+            throw new RegleMetierException(vente.getStatut() != StatutVente.VALIDEE
+                    ? "La livraison se gère une fois la facture émise."
+                    : "Cette vente n'a pas de livraison en attente.");
+        }
         return vente;
     }
 

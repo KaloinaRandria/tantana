@@ -38,6 +38,7 @@ public class ReferentielSystemeService {
             new Table("statut_reception", "Statuts des réceptions", false),
             new Table("statut_vente", "Statuts des ventes", false),
             new Table("statut_paiement", "Statuts de paiement des factures", false),
+            new Table("statut_livraison", "Statuts de livraison des ventes", false),
             new Table("statut_inventaire", "Statuts des inventaires", false),
             new Table("type_mouvement", "Types de mouvement de stock", false),
             new Table("type_inventaire", "Types d'inventaire", true),

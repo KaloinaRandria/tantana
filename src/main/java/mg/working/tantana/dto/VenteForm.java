@@ -9,7 +9,10 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
+import org.springframework.format.annotation.DateTimeFormat;
+
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -36,6 +39,10 @@ public class VenteForm {
     @DecimalMin(value = "0", message = "Ne peut pas être négatif")
     @Digits(integer = 16, fraction = 2, message = "2 décimales maximum")
     private BigDecimal fraisLivraison;
+
+    /** Date de livraison prevue ; obligatoire si un lieu de livraison est saisi. */
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    private LocalDate dateLivraisonPrevue;
 
     @Valid
     @NotEmpty(message = "Ajoutez au moins un article")

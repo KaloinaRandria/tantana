@@ -280,6 +280,41 @@ public class VenteController {
         return agir(id, redirect, () -> venteService.refuser(id, commentaire, principal.getName()));
     }
 
+    // ===================== Livraison =====================
+
+    @PostMapping("/{id}/livraison/confirmer")
+    public String confirmerLivraison(@PathVariable Long id,
+                                     @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+                                     Principal principal, RedirectAttributes redirect) {
+        return agirLivraison(id, redirect, "Livraison confirmée.",
+                () -> venteService.confirmerLivraison(id, date, principal.getName()));
+    }
+
+    @PostMapping("/{id}/livraison/reporter")
+    public String reporterLivraison(@PathVariable Long id,
+                                    @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+                                    RedirectAttributes redirect) {
+        return agirLivraison(id, redirect, "Livraison reportée.", () -> venteService.reporterLivraison(id, date));
+    }
+
+    @PostMapping("/{id}/livraison/annuler")
+    public String annulerLivraison(@PathVariable Long id, Principal principal, RedirectAttributes redirect) {
+        return agirLivraison(id, redirect, "Livraison annulée : le client retire sur place.",
+                () -> venteService.annulerLivraison(id, principal.getName()));
+    }
+
+    private String agirLivraison(Long id, RedirectAttributes redirect, String succes, Supplier<Vente> action) {
+        try {
+            action.get();
+            redirect.addFlashAttribute("succes", succes);
+        } catch (RegleMetierException e) {
+            redirect.addFlashAttribute("erreur", e.getMessage());
+        } catch (ObjectOptimisticLockingFailureException e) {
+            redirect.addFlashAttribute("erreur", "La vente a été modifiée entre-temps. Réessayez.");
+        }
+        return "redirect:/ventes/" + id;
+    }
+
     private String agir(Long id, RedirectAttributes redirect, Supplier<Vente> action) {
         try {
             Vente vente = action.get();

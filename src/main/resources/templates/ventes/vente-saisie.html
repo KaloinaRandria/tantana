@@ -43,12 +43,20 @@
                     <input type="text" th:field="*{observations}" class="form-control"
                            placeholder="Bon de commande client, conditions de livraison…">
                 </div>
-                <div class="col-md-8">
+                <div class="col-md-5">
                     <label for="lieuLivraison" class="form-label"><i class="bi bi-geo-alt"></i> Lieu de livraison</label>
                     <input type="text" th:field="*{lieuLivraison}" class="form-control" maxlength="255"
                            placeholder="Adresse, quartier, ville… (vide : retrait sur place)"
                            th:classappend="${#fields.hasErrors('lieuLivraison')} ? 'is-invalid'">
                     <div class="invalid-feedback" th:errors="*{lieuLivraison}">Erreur</div>
+                </div>
+                <div class="col-md-3">
+                    <label for="dateLivraisonPrevue" class="form-label"><i class="bi bi-calendar-event"></i> Livraison prévue le</label>
+                    <input type="date" th:field="*{dateLivraisonPrevue}" class="form-control"
+                           th:min="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}"
+                           th:classappend="${#fields.hasErrors('dateLivraisonPrevue')} ? 'is-invalid'">
+                    <div class="invalid-feedback" th:errors="*{dateLivraisonPrevue}">Erreur</div>
+                    <div class="form-text">Obligatoire si un lieu est indiqué</div>
                 </div>
                 <div class="col-md-4">
                     <label for="fraisLivraison" class="form-label"><i class="bi bi-truck"></i>
