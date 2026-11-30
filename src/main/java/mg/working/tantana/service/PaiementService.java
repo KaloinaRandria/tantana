@@ -4,12 +4,10 @@ import lombok.RequiredArgsConstructor;
 import mg.working.tantana.entity.ModePaiement;
 import mg.working.tantana.entity.Paiement;
 import mg.working.tantana.entity.StatutVente;
-import mg.working.tantana.entity.Utilisateur;
 import mg.working.tantana.entity.Vente;
 import mg.working.tantana.exception.ElementIntrouvableException;
 import mg.working.tantana.exception.RegleMetierException;
 import mg.working.tantana.repository.PaiementRepository;
-import mg.working.tantana.repository.UtilisateurRepository;
 import mg.working.tantana.repository.VenteRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,7 +30,7 @@ public class PaiementService {
 
     private final PaiementRepository paiementRepository;
     private final VenteRepository venteRepository;
-    private final UtilisateurRepository utilisateurRepository;
+    private final UtilisateurConnecteService utilisateurConnecte;
     private final ReferentielService referentielService;
 
     public List<Paiement> lister(Long venteId) {
@@ -85,7 +83,7 @@ public class PaiementService {
         paiement.setMontant(m);
         paiement.setMode(mode);
         paiement.setReference(ref);
-        paiement.setSaisiPar(utilisateur(username));
+        paiement.setSaisiPar(utilisateurConnecte.trouver(username));
         vente.setMontantPaye(vente.getMontantPaye().add(m));
         return paiementRepository.save(paiement);
     }
@@ -104,14 +102,9 @@ public class PaiementService {
         }
         paiement.setAnnule(true);
         paiement.setMotifAnnulation(motif.trim());
-        paiement.setAnnulePar(utilisateur(username));
+        paiement.setAnnulePar(utilisateurConnecte.trouver(username));
         paiement.setDateAnnulation(LocalDateTime.now());
         vente.setMontantPaye(vente.getMontantPaye().subtract(paiement.getMontant()));
         return paiement;
-    }
-
-    private Utilisateur utilisateur(String username) {
-        return utilisateurRepository.findByUsernameIgnoreCase(username)
-                .orElseThrow(() -> new RegleMetierException("Utilisateur connecté introuvable"));
     }
 }

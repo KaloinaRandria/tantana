@@ -17,7 +17,6 @@ import mg.working.tantana.exception.RegleMetierException;
 import mg.working.tantana.repository.ArticleRepository;
 import mg.working.tantana.repository.InventaireRepository;
 import mg.working.tantana.repository.StockRepository;
-import mg.working.tantana.repository.UtilisateurRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -29,11 +28,9 @@ import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -60,7 +57,7 @@ public class InventaireService {
     private final InventaireRepository inventaireRepository;
     private final ArticleRepository articleRepository;
     private final StockRepository stockRepository;
-    private final UtilisateurRepository utilisateurRepository;
+    private final UtilisateurConnecteService utilisateurConnecte;
     private final NumerotationService numerotationService;
     private final StockService stockService;
     private final ReferentielService referentielService;
@@ -128,7 +125,7 @@ public class InventaireService {
 
     @Transactional
     public Inventaire creer(InventaireForm form, String username) {
-        Utilisateur createur = utilisateur(username);
+        Utilisateur createur = utilisateurConnecte.trouver(username);
         Map<Long, ArticleAInventorier> disponibles = articlesInventoriables().stream()
                 .collect(Collectors.toMap(ArticleAInventorier::id, Function.identity(), (x, y) -> x, LinkedHashMap::new));
 
@@ -207,7 +204,7 @@ public class InventaireService {
             ligne.setQuantiteComptee(saisie.getQuantiteComptee());
             ligne.setCommentaire(texte(saisie.getCommentaire()));
         }
-        inventaire.setComptePar(utilisateur(username));
+        inventaire.setComptePar(utilisateurConnecte.trouver(username));
 
         if (form.isSoumettre()) {
             long restants = inventaire.getNombreLignes() - inventaire.getNombreComptees();
@@ -292,7 +289,7 @@ public class InventaireService {
         }
         inventaire.setStatut(StatutInventaire.ANNULE);
         inventaire.setMotifAnnulation(motif.trim());
-        inventaire.setAnnulePar(utilisateur(username));
+        inventaire.setAnnulePar(utilisateurConnecte.trouver(username));
         inventaire.setDateAnnulation(LocalDateTime.now());
         return inventaire;
     }
@@ -305,16 +302,9 @@ public class InventaireService {
             throw new RegleMetierException("Cet inventaire est " + inventaire.getStatut().getLibelle().toLowerCase()
                     + " : il ne peut pas être contrôlé.");
         }
-        Utilisateur controleur = utilisateur(username);
-        Set<Long> intervenants = new HashSet<>();
-        intervenants.add(inventaire.getCreePar().getId());
-        if (inventaire.getComptePar() != null) {
-            intervenants.add(inventaire.getComptePar().getId());
-        }
-        if (intervenants.contains(controleur.getId())) {
-            throw new RegleMetierException("Vous avez ouvert ou compté cet inventaire : il doit être contrôlé par une autre personne.");
-        }
-        return controleur;
+        return utilisateurConnecte.controleur(username,
+                "Vous avez ouvert ou compté cet inventaire : il doit être contrôlé par une autre personne.",
+                inventaire.getCreePar(), inventaire.getComptePar());
     }
 
     private void verifierVersion(Inventaire inventaire, ComptageForm form) {
@@ -330,11 +320,6 @@ public class InventaireService {
     /** Motifs proposes a la justification. */
     public List<MotifEcart> motifs() {
         return referentielService.motifsEcart();
-    }
-
-    private Utilisateur utilisateur(String username) {
-        return utilisateurRepository.findByUsernameIgnoreCase(username)
-                .orElseThrow(() -> new RegleMetierException("Utilisateur connecté introuvable"));
     }
 
     private static String texte(String valeur) {

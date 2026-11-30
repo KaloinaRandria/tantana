@@ -30,9 +30,6 @@
                 · vendeur <span th:text="${v.vendeur.nomComplet}">Nom</span>
                 · <span th:text="${#temporals.format(v.dateVente, 'dd/MM/yyyy')}">date</span>
             </div>
-            <div class="small mt-1" th:if="${v.lieuLivraison != null}">
-                <i class="bi bi-geo-alt text-muted"></i> Livraison : <strong th:text="${v.lieuLivraison}">Lieu</strong>
-            </div>
         </div>
         <div class="d-flex flex-wrap gap-2">
             <!-- Brouillon : le vendeur modifie, supprime ou valide -->
@@ -82,6 +79,59 @@
     <div th:if="${v.statut.name() == 'VALIDEE' and v.controleur != null}" class="alert alert-success small">
         <i class="bi bi-check2-circle"></i> Approuvée par <strong th:text="${v.controleur.nomComplet}">X</strong>
         <th:block th:if="${v.commentaireControle}"> : <span th:text="${v.commentaireControle}">commentaire</span></th:block>
+    </div>
+
+    <!-- ===== Livraison (seulement si un lieu est renseigne) ===== -->
+    <div th:if="${v.statutLivraison != null}" class="card border-0 shadow-sm mb-3"
+         th:with="dateIso=${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}">
+        <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                    <i class="bi bi-truck text-muted"></i>
+                    <strong>Livraison</strong>
+                    <span class="badge" th:classappend="'text-bg-' + ${v.statutLivraison.couleur}"
+                          th:text="${v.statutLivraison.libelle}">À livrer</span>
+                    <span th:if="${v.livraisonEnRetard}" class="badge text-bg-danger"><i class="bi bi-exclamation-triangle"></i> En retard</span>
+                </div>
+                <div class="small text-muted">
+                    <i class="bi bi-geo-alt"></i> <span class="text-body" th:text="${v.lieuLivraison}">Lieu</span>
+                    · prévue le <strong class="text-body" th:text="${#temporals.format(v.dateLivraisonPrevue, 'dd/MM/yyyy')}">date</strong>
+                    <th:block th:if="${v.dateLivraisonEffective != null}">
+                        · livrée le <strong class="text-body" th:text="${#temporals.format(v.dateLivraisonEffective, 'dd/MM/yyyy')}">date</strong>
+                    </th:block>
+                    <th:block th:if="${v.livraisonConfirmeePar != null}">
+                        (<span th:text="${v.livraisonConfirmeePar.nomComplet}">nom</span>)
+                    </th:block>
+                </div>
+            </div>
+            <div th:if="${v.livraisonModifiable}" class="d-flex flex-wrap align-items-center gap-2">
+                <form th:action="@{/ventes/{id}/livraison/reporter(id=${v.id})}" method="post">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text">Reporter au</span>
+                        <input type="date" name="date" class="form-control" required th:min="${dateIso}"
+                               th:value="${#temporals.format(v.dateLivraisonPrevue, 'yyyy-MM-dd')}" aria-label="Nouvelle date prévue">
+                        <button type="submit" class="btn btn-outline-secondary" title="Changer la date prévue"><i class="bi bi-calendar-event"></i></button>
+                    </div>
+                </form>
+                <form th:action="@{/ventes/{id}/livraison/confirmer(id=${v.id})}" method="post"
+                      data-confirmation-titre="Confirmer la livraison"
+                      data-confirmation="La marchandise a été remise au client à la date indiquée."
+                      data-confirmation-bouton="Confirmer" data-confirmation-style="success">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text">Livrée le</span>
+                        <input type="date" name="date" class="form-control" required th:value="${dateIso}" th:max="${dateIso}"
+                               th:min="${#temporals.format(v.dateVente, 'yyyy-MM-dd')}" aria-label="Date de livraison effective">
+                        <button type="submit" class="btn btn-success text-nowrap"><i class="bi bi-check2-circle"></i> Marquer livrée</button>
+                    </div>
+                </form>
+                <form th:action="@{/ventes/{id}/livraison/annuler(id=${v.id})}" method="post"
+                      data-confirmation-titre="Annuler la livraison"
+                      data-confirmation="Le client retire la marchandise sur place : la livraison n'apparaîtra plus au planning. Les frais de livraison déjà facturés se corrigent par un avoir."
+                      data-confirmation-bouton="Annuler la livraison" data-confirmation-style="danger">
+                    <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap"><i class="bi bi-x-circle"></i> Annuler</button>
+                </form>
+            </div>
+        </div>
     </div>
 
     <!-- ===== Lignes ===== -->

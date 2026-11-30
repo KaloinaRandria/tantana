@@ -42,6 +42,13 @@
                 <a class="nav-link" th:href="@{/}" th:classappend="${urlCourante == '/'} ? 'active'">
                     <i class="bi bi-grid-1x2"></i> Accueil</a>
             </li>
+            <li sec:authorize="hasAnyRole('ADMIN','ACHETEUR','GESTIONNAIRE_STOCK','VENDEUR','CHECKER')">
+                <a class="nav-link" th:href="@{/planning}"
+                   th:classappend="${#strings.startsWith(urlCourante, '/planning')} ? 'active'">
+                    <i class="bi bi-calendar3"></i> Planning
+                    <span th:if="${planningRetards > 0}" class="badge rounded-pill text-bg-danger ms-auto"
+                          th:text="${planningRetards}" title="Arrivées et livraisons en retard">1</span></a>
+            </li>
         </ul>
 
         <th:block sec:authorize="hasAnyRole('ADMIN','VENDEUR','GESTIONNAIRE_STOCK','ACHETEUR','CHECKER')">

@@ -1,5 +1,6 @@
 package mg.working.tantana.repository;
 
+import java.time.LocalDate;
 import mg.working.tantana.entity.Inventaire;
 import mg.working.tantana.entity.StatutInventaire;
 import org.springframework.data.domain.Page;
@@ -56,4 +57,13 @@ public interface InventaireRepository extends JpaRepository<Inventaire, Long> {
             where i.statut in :statuts
             """)
     List<Object[]> articlesGeles(@Param("statuts") Collection<StatutInventaire> statuts);
+
+    /** Inventaires de la periode (planning), hors statut exclu. */
+    @Query("""
+            select i from Inventaire i
+            where i.dateInventaire between :du and :au and i.statut <> :exclu
+            order by i.dateInventaire, i.numero
+            """)
+    List<Inventaire> planifies(@Param("du") LocalDate du, @Param("au") LocalDate au,
+                               @Param("exclu") StatutInventaire exclu);
 }

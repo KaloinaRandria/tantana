@@ -72,6 +72,10 @@
     /* --- Graphiques (palette validee : series 1 / 2) --- */
     --tt-serie-1: #2a78d6;
     --tt-serie-2: #eb6834;
+    /* --- Planning : une couleur par type d'evenement --- */
+    --tt-planning-arrivee: #2a78d6;
+    --tt-planning-livraison: #d0561f;
+    --tt-planning-inventaire: #7c5cc4;
 }
 
 /* =====================================================================
@@ -133,6 +137,9 @@
     /* pas sombre de la palette, valide contre la surface #141c2b */
     --tt-serie-1: #3987e5;
     --tt-serie-2: #d95926;
+    --tt-planning-arrivee: #5b9ff0;
+    --tt-planning-livraison: #f08a55;
+    --tt-planning-inventaire: #a88ff0;
 }
 
 /* Bascule de theme : icone selon le mode affiche */
@@ -627,3 +634,76 @@ details.donnees-graphique table { margin-top: .5rem; }
 [data-bs-theme="dark"] .bg-white { background-color: var(--tt-surface) !important; }
 [data-bs-theme="dark"] .bg-light { background-color: var(--tt-surface-2) !important; }
 [data-bs-theme="dark"] .table-light { --bs-table-bg: var(--tt-surface-2); --bs-table-color: var(--tt-texte); --bs-table-border-color: var(--tt-bordure); }
+
+/* ===== Planning (calendrier) ===== */
+.planning-arrivee { --evt: var(--tt-planning-arrivee); }
+.planning-livraison { --evt: var(--tt-planning-livraison); }
+.planning-inventaire { --evt: var(--tt-planning-inventaire); }
+
+.planning-filtre { display: inline-flex; align-items: center; gap: .4rem; padding: .35rem .7rem; cursor: pointer;
+    background: var(--tt-surface); border: 1px solid var(--tt-bordure); border-radius: 999px; font-size: .85rem; user-select: none; }
+.planning-filtre .form-check-input { margin: 0; }
+.planning-filtre .bi { color: var(--evt); }
+.planning-filtre:has(input:not(:checked)) { opacity: .55; }
+.planning-pastille { width: .6rem; height: .6rem; border-radius: 50%; background: var(--evt); }
+
+.planning-grille { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-radius: var(--tt-rayon); overflow: hidden; }
+.planning-entete { padding: .5rem .6rem; font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .03em;
+    color: var(--tt-texte-3); border-bottom: 1px solid var(--tt-bordure); background: var(--tt-surface-2); }
+.planning-jour { min-height: 7.5rem; padding: .35rem; display: flex; flex-direction: column; gap: .2rem; min-width: 0;
+    border-right: 1px solid var(--tt-bordure); border-bottom: 1px solid var(--tt-bordure); background: var(--tt-surface); }
+.planning-jour:nth-child(7n) { border-right: 0; }
+.planning-semaine .planning-jour { min-height: 22rem; }
+.planning-jour.week-end { background: var(--tt-surface-2); }
+.planning-jour.hors-periode > * { opacity: .45; }
+.planning-numero { align-self: flex-start; font-size: .8rem; font-weight: 600; color: var(--tt-texte-2); text-decoration: none;
+    padding: .05rem .4rem; border-radius: 999px; }
+.planning-numero:hover { background: var(--tt-neutre-doux); color: var(--tt-texte); }
+.planning-jour.aujourdhui .planning-numero { background: var(--tt-primaire); color: #fff; }
+.planning-plus { font-size: .75rem; color: var(--tt-texte-2); text-decoration: none; padding: 0 .35rem; }
+.planning-plus:hover { text-decoration: underline; }
+
+/* Evenement : bord gauche a la couleur du type, fond leger de la meme couleur */
+.planning-evt { display: flex; flex-direction: column; gap: .15rem; min-width: 0; padding: .15rem .3rem; font-size: .75rem;
+    color: var(--tt-texte); text-decoration: none; border-radius: var(--tt-rayon-sm); border-left: 3px solid var(--evt);
+    background: color-mix(in srgb, var(--evt) 12%, transparent); }
+a.planning-evt[href]:hover { background: color-mix(in srgb, var(--evt) 22%, transparent); color: var(--tt-texte); }
+.planning-evt.sans-lien { cursor: default; }
+.planning-evt-ligne { display: flex; align-items: center; gap: .25rem; min-width: 0; }
+.planning-evt-ligne > .bi { color: var(--evt); flex-shrink: 0; }
+.planning-evt-titre { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.planning-evt-detail { color: var(--tt-texte-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.planning-evt.detaille { padding: .4rem .6rem; font-size: .82rem; }
+.planning-evt.en-retard { border-left-color: var(--tt-danger); background: var(--tt-danger-doux); }
+.planning-evt.en-retard .planning-evt-ligne > .bi { color: var(--tt-danger); }
+.planning-evt.termine { opacity: .6; }
+.planning-evt.termine .planning-evt-titre { text-decoration: line-through; text-decoration-thickness: 1px; }
+
+.planning-panneau { max-height: 24rem; overflow-y: auto; }
+
+.planning-liste-jour { display: flex; gap: 1rem; padding: .8rem 1rem; border-bottom: 1px solid var(--tt-bordure); }
+.planning-liste-jour:last-child { border-bottom: 0; }
+.planning-liste-jour.aujourdhui { background: var(--tt-primaire-doux); }
+.planning-liste-date { width: 3rem; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; }
+
+/* Petit ecran : dans la grille du mois, les evenements deviennent des points */
+@media (max-width: 767.98px) {
+    .planning-jour { min-height: 4.5rem; padding: .2rem; }
+    .planning-mois .planning-jour { flex-direction: row; flex-wrap: wrap; align-content: flex-start; }
+    /* numero seul sur sa ligne (la marge force le retour), points en dessous */
+    .planning-mois .planning-numero { margin-right: 100%; padding: .05rem .3rem; }
+    .planning-mois .planning-evt { width: .55rem; height: .55rem; padding: 0; border: 0; border-radius: 50%; background: var(--evt); }
+    .planning-mois .planning-evt.en-retard { background: var(--tt-danger); }
+    .planning-mois .planning-evt-ligne { display: none; }
+    .planning-mois .planning-plus { display: none; }
+}
+
+/* Semaine sur ecran moyen ou petit : les 7 jours empiles, chacun sur toute la largeur */
+@media (max-width: 1199.98px) {
+    .planning-semaine { display: flex; flex-direction: column; }
+    .planning-semaine .planning-entete { display: none; }
+    .planning-semaine .planning-jour { position: relative; min-height: 2.4rem; padding-left: 6rem; border-right: 0;
+        flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+    .planning-semaine .planning-numero { position: absolute; left: .35rem; top: .4rem; }
+    .planning-semaine .planning-evt { flex: 1 1 14rem; max-width: 22rem; }
+}

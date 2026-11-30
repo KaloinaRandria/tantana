@@ -4,9 +4,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import mg.working.tantana.service.InventaireService;
 import mg.working.tantana.service.ParametreService;
+import mg.working.tantana.service.PlanningService;
 import mg.working.tantana.service.ReceptionService;
 import mg.working.tantana.service.UtilisateurService;
 import mg.working.tantana.service.VenteService;
+import org.springframework.security.core.Authentication;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -28,6 +30,7 @@ public class NavigationAdvice {
     private final VenteService venteService;
     private final UtilisateurService utilisateurService;
     private final ParametreService parametreService;
+    private final PlanningService planningService;
 
     /**
      * TVA a 0 % (PME non assujettie) : les ecrans de vente n'affichent ni TVA ni mentions HT / TTC.
@@ -103,5 +106,12 @@ public class NavigationAdvice {
     @ModelAttribute("ventesAValider")
     public long ventesAValider(Principal principal) {
         return principal == null ? 0 : venteService.nombreAValider();
+    }
+
+    /** Arrivees et livraisons en retard visibles par l'utilisateur (pastille Planning du sidebar). */
+    @ModelAttribute("planningRetards")
+    public long planningRetards(Authentication authentication) {
+        return authentication == null || !authentication.isAuthenticated() ? 0
+                : planningService.nombreRetards(PlanningController.roles(authentication));
     }
 }

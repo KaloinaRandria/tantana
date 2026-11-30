@@ -18,7 +18,6 @@ import mg.working.tantana.exception.RegleMetierException;
 import mg.working.tantana.repository.CommandeAchatRepository;
 import mg.working.tantana.repository.ReceptionRepository;
 import mg.working.tantana.repository.TransitaireRepository;
-import mg.working.tantana.repository.UtilisateurRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -47,7 +46,7 @@ public class ReceptionService {
     private final ReceptionRepository receptionRepository;
     private final CommandeAchatRepository commandeRepository;
     private final TransitaireRepository transitaireRepository;
-    private final UtilisateurRepository utilisateurRepository;
+    private final UtilisateurConnecteService utilisateurConnecte;
     private final NumerotationService numerotationService;
     private final StockService stockService;
     private final ReferentielService referentielService;
@@ -162,7 +161,7 @@ public class ReceptionService {
 
     @Transactional
     public Reception enregistrer(ReceptionForm form, String username) {
-        Utilisateur utilisateur = utilisateur(username);
+        Utilisateur utilisateur = utilisateurConnecte.trouver(username);
         Reception reception;
         CommandeAchat commande;
 
@@ -314,12 +313,8 @@ public class ReceptionService {
             throw new RegleMetierException("Cette réception est " + reception.getStatut().getLibelle().toLowerCase()
                     + " : elle ne peut pas être contrôlée.");
         }
-        Utilisateur validateur = utilisateur(username);
-        if (reception.getSaisiPar().getId().equals(validateur.getId())) {
-            throw new RegleMetierException("Vous ne pouvez pas valider ou rejeter votre propre saisie : "
-                    + "elle doit être contrôlée par une autre personne.");
-        }
-        return validateur;
+        return utilisateurConnecte.controleur(username, "Vous ne pouvez pas valider ou rejeter votre propre saisie : "
+                + "elle doit être contrôlée par une autre personne.", reception.getSaisiPar());
     }
 
     private void appliquerLignes(ReceptionForm form, CommandeAchat commande, Reception reception) {
@@ -377,11 +372,6 @@ public class ReceptionService {
             frais.setCommentaire(texte(f.getCommentaire()));
             reception.ajouterFrais(frais);
         }
-    }
-
-    private Utilisateur utilisateur(String username) {
-        return utilisateurRepository.findByUsernameIgnoreCase(username)
-                .orElseThrow(() -> new RegleMetierException("Utilisateur connecté introuvable"));
     }
 
     private static String texte(String valeur) {

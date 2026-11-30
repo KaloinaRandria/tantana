@@ -1,5 +1,8 @@
 package mg.working.tantana.repository;
 
+import java.util.List;
+import java.util.Collection;
+import mg.working.tantana.entity.StatutLivraison;
 import jakarta.persistence.LockModeType;
 import mg.working.tantana.entity.StatutVente;
 import org.springframework.data.jpa.repository.Lock;
@@ -22,6 +25,7 @@ public interface VenteRepository extends JpaRepository<Vente, Long> {
             join fetch v.client
             join fetch v.vendeur
             left join fetch v.controleur
+            left join fetch v.livraisonConfirmeePar
             left join fetch v.lignes l
             left join fetch l.article
             where v.id = :id
@@ -85,4 +89,38 @@ public interface VenteRepository extends JpaRepository<Vente, Long> {
     default Page<Vente> rechercherImpayees(String texte, LocalDate du, LocalDate au, Pageable pageable) {
         return rechercherImpayees(texte, du, au, StatutVente.VALIDEE, pageable);
     }
+
+    // ===================== Planning =====================
+
+    /**
+     * Livraisons de la periode : a la date effective si livree, sinon a la date prevue.
+     * Les brouillons sont exclus (vente pas encore engagee).
+     */
+    @EntityGraph(type = EntityGraph.EntityGraphType.LOAD, attributePaths = "client")
+    @Query("""
+            select v from Vente v
+            where v.statut in :statuts and v.statutLivraison in :livraisons
+              and coalesce(v.dateLivraisonEffective, v.dateLivraisonPrevue) between :du and :au
+            order by coalesce(v.dateLivraisonEffective, v.dateLivraisonPrevue), v.id
+            """)
+    List<Vente> livraisons(@Param("du") LocalDate du, @Param("au") LocalDate au,
+                           @Param("statuts") Collection<StatutVente> statuts,
+                           @Param("livraisons") Collection<StatutLivraison> livraisons);
+
+    /** Livraisons encore attendues dont la date prevue est depassee. */
+    @EntityGraph(type = EntityGraph.EntityGraphType.LOAD, attributePaths = "client")
+    @Query("""
+            select v from Vente v
+            where v.statut in :statuts and v.statutLivraison = :aLivrer and v.dateLivraisonPrevue < :jour
+            order by v.dateLivraisonPrevue, v.id
+            """)
+    List<Vente> livraisonsEnRetard(@Param("jour") LocalDate jour, @Param("statuts") Collection<StatutVente> statuts,
+                                   @Param("aLivrer") StatutLivraison aLivrer);
+
+    @Query("""
+            select count(v) from Vente v
+            where v.statut in :statuts and v.statutLivraison = :aLivrer and v.dateLivraisonPrevue < :jour
+            """)
+    long nombreLivraisonsEnRetard(@Param("jour") LocalDate jour, @Param("statuts") Collection<StatutVente> statuts,
+                                  @Param("aLivrer") StatutLivraison aLivrer);
 }
