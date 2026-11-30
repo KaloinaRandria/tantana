@@ -17,7 +17,6 @@ import mg.working.tantana.exception.ElementIntrouvableException;
 import mg.working.tantana.exception.RegleMetierException;
 import mg.working.tantana.repository.ArticleRepository;
 import mg.working.tantana.repository.ClientRepository;
-import mg.working.tantana.repository.UtilisateurRepository;
 import mg.working.tantana.repository.VenteRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -49,7 +48,7 @@ public class VenteService {
     private final VenteRepository venteRepository;
     private final ClientRepository clientRepository;
     private final ArticleRepository articleRepository;
-    private final UtilisateurRepository utilisateurRepository;
+    private final UtilisateurConnecteService utilisateurConnecte;
     private final ParametreService parametreService;
     private final StockService stockService;
     private final NumerotationService numerotationService;
@@ -110,7 +109,7 @@ public class VenteService {
     /** Cree ou met a jour un brouillon. Les prix sont relus dans le catalogue. */
     @Transactional
     public Vente enregistrer(VenteForm form, String username) {
-        Utilisateur utilisateur = utilisateur(username);
+        Utilisateur utilisateur = utilisateurConnecte.trouver(username);
         Vente vente;
         if (form.getId() == null) {
             vente = new Vente();
@@ -149,7 +148,7 @@ public class VenteService {
     @Transactional
     public void supprimer(Long id, String username) {
         Vente vente = trouverAvecDetails(id);
-        verifierAuteur(vente, utilisateur(username), "supprimer");
+        verifierAuteur(vente, utilisateurConnecte.trouver(username), "supprimer");
         if (!vente.isModifiable()) {
             throw new RegleMetierException("Seul un brouillon peut être supprimé. Une facture se corrige par un avoir.");
         }
@@ -163,7 +162,7 @@ public class VenteService {
     @Transactional
     public Vente soumettre(Long id, String username) {
         Vente vente = trouverAvecDetails(id);
-        Utilisateur vendeur = utilisateur(username);
+        Utilisateur vendeur = utilisateurConnecte.trouver(username);
         verifierAuteur(vente, vendeur, "valider");
         if (vente.getStatut() != StatutVente.BROUILLON) {
             throw new RegleMetierException("Cette vente n'est plus un brouillon.");
@@ -246,7 +245,7 @@ public class VenteService {
         }
         vente.setStatutLivraison(StatutLivraison.LIVREE);
         vente.setDateLivraisonEffective(date);
-        vente.setLivraisonConfirmeePar(utilisateur(username));
+        vente.setLivraisonConfirmeePar(utilisateurConnecte.trouver(username));
         return vente;
     }
 
@@ -269,7 +268,7 @@ public class VenteService {
     public Vente annulerLivraison(Long id, String username) {
         Vente vente = venteALivrer(id);
         vente.setStatutLivraison(StatutLivraison.ANNULEE);
-        vente.setLivraisonConfirmeePar(utilisateur(username));
+        vente.setLivraisonConfirmeePar(utilisateurConnecte.trouver(username));
         return vente;
     }
 
@@ -414,17 +413,8 @@ public class VenteService {
         if (vente.getStatut() != StatutVente.A_VALIDER) {
             throw new RegleMetierException("Cette vente n'attend pas de contrôle.");
         }
-        Utilisateur controleur = utilisateur(username);
-        if (vente.getVendeur().getId().equals(controleur.getId())) {
-            throw new RegleMetierException("Vous ne pouvez pas contrôler votre propre vente : "
-                    + "elle doit être approuvée par une autre personne.");
-        }
-        return controleur;
-    }
-
-    private Utilisateur utilisateur(String username) {
-        return utilisateurRepository.findByUsernameIgnoreCase(username)
-                .orElseThrow(() -> new RegleMetierException("Utilisateur connecté introuvable"));
+        return utilisateurConnecte.controleur(username, "Vous ne pouvez pas contrôler votre propre vente : "
+                + "elle doit être approuvée par une autre personne.", vente.getVendeur());
     }
 
     private static String texte(String valeur) {

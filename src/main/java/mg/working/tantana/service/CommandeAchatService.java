@@ -19,7 +19,6 @@ import mg.working.tantana.repository.ArticleRepository;
 import mg.working.tantana.repository.CommandeAchatRepository;
 import mg.working.tantana.repository.CommandeAchatSpecifications;
 import mg.working.tantana.repository.FournisseurRepository;
-import mg.working.tantana.repository.UtilisateurRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -47,7 +46,7 @@ public class CommandeAchatService {
     private final CommandeAchatRepository commandeRepository;
     private final FournisseurRepository fournisseurRepository;
     private final ArticleRepository articleRepository;
-    private final UtilisateurRepository utilisateurRepository;
+    private final UtilisateurConnecteService utilisateurConnecte;
     private final NumerotationService numerotationService;
     private final ReceptionRepository receptionRepository;
     private final ReferentielService referentielService;
@@ -89,8 +88,7 @@ public class CommandeAchatService {
     /** Cree une commande en BROUILLON avec un nouveau numero. */
     @Transactional
     public CommandeAchat creer(CommandeAchatForm form, String username) {
-        Utilisateur createur = utilisateurRepository.findByUsernameIgnoreCase(username)
-                .orElseThrow(() -> new RegleMetierException("Utilisateur connecté introuvable"));
+        Utilisateur createur = utilisateurConnecte.trouver(username);
 
         CommandeAchat commande = new CommandeAchat();
         commande.setCreePar(createur);

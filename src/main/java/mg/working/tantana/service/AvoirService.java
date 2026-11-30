@@ -11,7 +11,6 @@ import mg.working.tantana.entity.Vente;
 import mg.working.tantana.exception.ElementIntrouvableException;
 import mg.working.tantana.exception.RegleMetierException;
 import mg.working.tantana.repository.AvoirRepository;
-import mg.working.tantana.repository.UtilisateurRepository;
 import mg.working.tantana.repository.VenteRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,7 +33,7 @@ public class AvoirService {
 
     private final AvoirRepository avoirRepository;
     private final VenteRepository venteRepository;
-    private final UtilisateurRepository utilisateurRepository;
+    private final UtilisateurConnecteService utilisateurConnecte;
     private final VenteService venteService;
     private final StockService stockService;
     private final NumerotationService numerotationService;
@@ -64,8 +63,7 @@ public class AvoirService {
         if (motif == null || motif.isEmpty()) {
             throw new RegleMetierException("Le motif de l'avoir est obligatoire (il figure sur le document).");
         }
-        Utilisateur utilisateur = utilisateurRepository.findByUsernameIgnoreCase(username)
-                .orElseThrow(() -> new RegleMetierException("Utilisateur connecté introuvable"));
+        Utilisateur utilisateur = utilisateurConnecte.trouver(username);
 
         Map<Long, LigneVente> lignesVente = vente.getLignes().stream()
                 .collect(Collectors.toMap(LigneVente::getId, Function.identity()));

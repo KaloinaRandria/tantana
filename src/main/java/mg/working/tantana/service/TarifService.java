@@ -11,7 +11,6 @@ import mg.working.tantana.exception.RegleMetierException;
 import mg.working.tantana.repository.ArticleRepository;
 import mg.working.tantana.repository.HistoriquePrixVenteRepository;
 import mg.working.tantana.repository.StockRepository;
-import mg.working.tantana.repository.UtilisateurRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -33,7 +32,7 @@ public class TarifService {
     private final ArticleRepository articleRepository;
     private final StockRepository stockRepository;
     private final HistoriquePrixVenteRepository historiqueRepository;
-    private final UtilisateurRepository utilisateurRepository;
+    private final UtilisateurConnecteService utilisateurConnecte;
 
     /** Articles actifs avec leurs couts et leur marge. */
     public Page<LigneTarif> lister(String texte, Pageable pageable) {
@@ -70,8 +69,7 @@ public class TarifService {
             throw new RegleMetierException("Ce prix est inférieur au prix de revient : indiquez le motif (destockage, promotion…).");
         }
 
-        Utilisateur utilisateur = utilisateurRepository.findByUsernameIgnoreCase(username)
-                .orElseThrow(() -> new RegleMetierException("Utilisateur connecté introuvable"));
+        Utilisateur utilisateur = utilisateurConnecte.trouver(username);
 
         HistoriquePrixVente trace = new HistoriquePrixVente();
         trace.setArticle(article);
