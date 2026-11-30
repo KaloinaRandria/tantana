@@ -8,7 +8,7 @@ Tantana : application de gestion commerciale (achats, réceptions, stock, ventes
 
 ```powershell
 ./mvnw.cmd spring-boot:run                      # profil dev par défaut -> http://localhost:8080/tantana
-./mvnw.cmd -DskipTests package                  # construit target/tantana-0.0.1-SNAPSHOT.war
+./mvnw.cmd -DskipTests package                  # construit target/tantana.war (sans secrets ni donnees dev, voir deploy/)
 ./mvnw.cmd test                                 # tests (contextLoads : nécessite PostgreSQL)
 ./mvnw.cmd test -Dtest=TantanaApplicationTests  # un seul test (ajouter #methode pour une méthode)
 ```
