@@ -43,7 +43,8 @@ if (-not (Test-Path $xml)) {
     Write-Host 'Renseigner DB_PASSWORD (et verifier DB_URL / PORT), puis relancer ce script.' -ForegroundColor Yellow
     return
 }
-if (Select-String -Path $xml -Pattern 'A_REMPLACER' -Quiet) {
+# Seules les valeurs comptent (le commentaire d'en-tete du modele cite aussi A_REMPLACER)
+if (Select-String -Path $xml -Pattern 'value="A_REMPLACER"' -SimpleMatch -Quiet) {
     throw "$xml contient encore des valeurs A_REMPLACER."
 }
 
