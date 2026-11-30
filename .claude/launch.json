@@ -1,0 +1,25 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "tantana-test",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "$env:SPRING_PROFILES_ACTIVE='dev,test'; $env:SERVER_PORT='8081'; ./mvnw.cmd spring-boot:run"
+      ],
+      "port": 8081
+    },
+    {
+      "name": "tantana-verif",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "$env:SPRING_PROFILES_ACTIVE='dev'; $env:DB_URL='jdbc:postgresql://localhost:5432/TANTANA_DEV_VERIF'; $env:SERVER_PORT='8083'; ./mvnw.cmd spring-boot:run"
+      ],
+      "port": 8083
+    }
+  ]
+}

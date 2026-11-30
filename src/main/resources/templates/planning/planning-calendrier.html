@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+<head>
+    <title>Planning</title>
+</head>
+<body>
+<h1 layout:fragment="titre-page" class="h5 mb-0">Planning</h1>
+
+<main layout:fragment="content" th:with="p=${planning}">
+    <div th:replace="~{fragments/commun :: alertes}"></div>
+
+    <!-- ===== Aucun module accessible ===== -->
+    <div th:if="${p.typesVisibles.empty}" class="card border-0 shadow-sm">
+        <div class="card-body text-center text-muted py-5">
+            <i class="bi bi-calendar-x fs-1 d-block mb-2"></i>
+            Aucun élément du planning n'est accessible avec vos rôles.
+        </div>
+    </div>
+
+    <th:block th:unless="${p.typesVisibles.empty}">
+    <!-- ===== Barre d'outils : navigation, vue, filtres ===== -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div class="d-flex align-items-center gap-2">
+            <div class="btn-group" role="group" aria-label="Navigation">
+                <a class="btn btn-outline-secondary" data-sans-loader
+                   th:href="@{/planning(vue=${p.vue.code}, date=${p.precedent}, types=${typesCodes})}"
+                   th:title="${p.vue.name() == 'SEMAINE'} ? 'Semaine précédente' : 'Mois précédent'"><i class="bi bi-chevron-left"></i></a>
+                <a class="btn btn-outline-secondary" data-sans-loader
+                   th:href="@{/planning(vue=${p.vue.code}, types=${typesCodes})}">Aujourd'hui</a>
+                <a class="btn btn-outline-secondary" data-sans-loader
+                   th:href="@{/planning(vue=${p.vue.code}, date=${p.suivant}, types=${typesCodes})}"
+                   th:title="${p.vue.name() == 'SEMAINE'} ? 'Semaine suivante' : 'Mois suivant'"><i class="bi bi-chevron-right"></i></a>
+            </div>
+            <h2 class="h5 mb-0 ms-1" th:text="${p.titre}">Décembre 2026</h2>
+        </div>
+        <div class="btn-group" role="group" aria-label="Vue">
+            <a th:each="vu : ${vues}" class="btn" data-sans-loader
+               th:classappend="${vu == p.vue} ? 'btn-primary' : 'btn-outline-secondary'"
+               th:href="@{/planning(vue=${vu.code}, date=${p.reference}, types=${typesCodes})}"
+               th:text="${vu.name() == 'MOIS'} ? 'Mois' : (${vu.name() == 'SEMAINE'} ? 'Semaine' : 'Liste')">Mois</a>
+        </div>
+    </div>
+
+    <form th:action="@{/planning}" method="get" class="planning-filtres d-flex flex-wrap gap-2 mb-3" id="filtres-planning">
+        <input type="hidden" name="vue" th:value="${p.vue.code}">
+        <input type="hidden" name="date" th:value="${p.reference}">
+        <label th:each="t : ${p.typesVisibles}" class="planning-filtre" th:classappend="${t.classe}">
+            <input type="checkbox" name="types" class="form-check-input" th:value="${t.code}"
+                   th:checked="${p.typesActifs.contains(t)}">
+            <span class="planning-pastille"></span>
+            <i class="bi" th:classappend="${t.icone}"></i>
+            <span th:text="${t.libelle}">Type</span>
+            <span th:if="${p.typesActifs.contains(t)}" class="badge rounded-pill text-bg-light border" th:text="${p.totaux.get(t)}"
+                  title="Nombre sur la période">0</span>
+        </label>
+        <noscript><button type="submit" class="btn btn-sm btn-outline-secondary">Filtrer</button></noscript>
+    </form>
+
+    <div class="row g-3">
+        <!-- ===== Calendrier ===== -->
+        <div class="col-xl-9">
+            <div class="card border-0 shadow-sm">
+
+                <!-- Vues mois et semaine : grille du lundi au dimanche -->
+                <div th:unless="${p.vue.name() == 'LISTE'}" class="planning-grille"
+                     th:classappend="${p.vue.name() == 'SEMAINE'} ? 'planning-semaine' : 'planning-mois'">
+                    <div class="planning-entete" th:each="nom : ${ {'Lun','Mar','Mer','Jeu','Ven','Sam','Dim'} }" th:text="${nom}">Lun</div>
+                    <th:block th:each="semaine : ${p.semaines}">
+                        <div th:each="j : ${semaine}" class="planning-jour"
+                             th:classappend="${(j.dansLaPeriode ? '' : 'hors-periode ') + (j.aujourdhui ? 'aujourdhui ' : '') + (j.weekEnd ? 'week-end' : '')}"
+                             th:with="max=${p.vue.name() == 'SEMAINE'} ? 50 : 3">
+                            <a class="planning-numero" data-sans-loader
+                               th:href="@{/planning(vue='semaine', date=${j.date}, types=${typesCodes})}"
+                               th:title="'Voir la semaine du ' + ${#temporals.format(j.date, 'dd/MM/yyyy')}"
+                               th:text="${p.vue.name() == 'SEMAINE'} ? ${j.jourCourt} + ' ' + ${#temporals.format(j.date, 'd')}
+                                        : ${#temporals.format(j.date, 'd')} + (${#temporals.day(j.date) == 1} ? ' ' + ${j.moisCourt} : '')">1</a>
+                            <th:block th:each="e, it : ${j.evenements}" th:if="${it.index < max}">
+                                <a th:replace="~{:: evenement(${e}, ${p.vue.name() == 'SEMAINE'}, true, false)}"></a>
+                            </th:block>
+                            <a th:if="${j.evenements.size() > max}" class="planning-plus" data-sans-loader
+                               th:href="@{/planning(vue='semaine', date=${j.date}, types=${typesCodes})}"
+                               th:text="|+ ${j.evenements.size() - max} autre${j.evenements.size() - max > 1 ? 's' : ''}|">+2 autres</a>
+                        </div>
+                    </th:block>
+                </div>
+
+                <!-- Vue liste : jours du mois qui ont des evenements -->
+                <div th:if="${p.vue.name() == 'LISTE'}">
+                    <div th:if="${p.joursActifs.empty}" class="text-center text-muted py-5">
+                        <i class="bi bi-calendar-check fs-1 d-block mb-2"></i> Rien de prévu sur cette période.
+                    </div>
+                    <div th:each="j : ${p.joursActifs}" class="planning-liste-jour" th:classappend="${j.aujourdhui} ? 'aujourdhui'">
+                        <div class="planning-liste-date">
+                            <span class="fs-4 fw-semibold lh-1" th:text="${#temporals.format(j.date, 'd')}">1</span>
+                            <span class="small text-muted text-capitalize" th:text="${j.jourCourt}">lun.</span>
+                        </div>
+                        <div class="flex-grow-1 d-flex flex-column gap-1">
+                            <th:block th:each="e : ${j.evenements}">
+                                <a th:replace="~{:: evenement(${e}, true, false, false)}"></a>
+                            </th:block>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== Panneau : retards et aujourd'hui ===== -->
+        <div class="col-xl-3">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-transparent d-flex align-items-center justify-content-between">
+                    <span class="fw-semibold"><i class="bi bi-exclamation-triangle text-danger"></i> En retard</span>
+                    <span class="badge rounded-pill" th:classappend="${p.retards.empty} ? 'text-bg-light border' : 'text-bg-danger'"
+                          th:text="${p.retards.size()}">0</span>
+                </div>
+                <div class="card-body d-flex flex-column gap-1 planning-panneau">
+                    <div th:if="${p.retards.empty}" class="small text-muted">Aucun retard.</div>
+                    <th:block th:each="e : ${p.retards}">
+                        <a th:replace="~{:: evenement(${e}, true, false, true)}"></a>
+                    </th:block>
+                </div>
+            </div>
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-transparent d-flex align-items-center justify-content-between">
+                    <span class="fw-semibold"><i class="bi bi-calendar-day text-primary"></i> Aujourd'hui</span>
+                    <span class="badge rounded-pill text-bg-light border" th:text="${p.duJour.size()}">0</span>
+                </div>
+                <div class="card-body d-flex flex-column gap-1 planning-panneau">
+                    <div th:if="${p.duJour.empty}" class="small text-muted">Rien de prévu aujourd'hui.</div>
+                    <th:block th:each="e : ${p.duJour}">
+                        <a th:replace="~{:: evenement(${e}, true, false, false)}"></a>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+    </div>
+    </th:block>
+
+    <!-- ===== Un evenement : pastille (mois) ou carte detaillee (semaine, liste, panneau).
+         court : numero sans l'annee (grille) ; avecDate : date affichee (panneau des retards) ===== -->
+    <th:block th:if="false">
+        <a th:fragment="evenement(e, detaille, court, avecDate)" class="planning-evt" data-sans-loader
+           th:href="${e.lien != null} ? @{${e.lien}} : null"
+           th:classappend="${e.type.classe + (detaille ? ' detaille' : '') + (e.enRetard ? ' en-retard' : '') + (e.termine ? ' termine' : '') + (e.lien == null ? ' sans-lien' : '')}"
+           th:title="${e.titre + ' — ' + e.detail + ' — ' + e.statutLibelle + (e.enRetard ? ' (en retard)' : '')}">
+            <span class="planning-evt-ligne">
+                <i class="bi" th:classappend="${e.enRetard} ? 'bi-exclamation-triangle-fill' : (${e.termine} ? 'bi-check-circle-fill' : ${e.type.icone})"></i>
+                <span class="planning-evt-titre" th:text="${court} ? ${e.titreCourt} : ${e.titre}">CA-2026-0001</span>
+                <span th:if="${avecDate}" class="small text-muted ms-auto text-nowrap"
+                      th:text="${#temporals.format(e.date, 'dd/MM')}">01/12</span>
+            </span>
+            <th:block th:if="${detaille}">
+                <span class="planning-evt-detail" th:text="${e.detail}">Fournisseur</span>
+                <span><span class="badge" th:classappend="'text-bg-' + ${e.statutCouleur}" th:text="${e.statutLibelle}">Statut</span>
+                    <span th:if="${e.enRetard}" class="badge text-bg-danger">En retard</span></span>
+            </th:block>
+        </a>
+    </th:block>
+
+<script th:src="@{/js/planning.js}"></script>
+</main>
+
+</body>
+</html>
