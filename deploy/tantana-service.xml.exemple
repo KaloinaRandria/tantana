@@ -1,0 +1,52 @@
+<!--
+  Configuration du service Windows Tantana (WinSW : https://github.com/winsw/winsw).
+
+  Installation : copier ce fichier en "tantana-service.xml" dans le dossier de
+  deploiement (ex. C:\tantana), a cote de "tantana-service.exe" (WinSW-x64.exe
+  renomme) et de "tantana.war", puis remplacer les valeurs A_REMPLACER.
+
+  Le fichier rempli contient le mot de passe de la base : ne jamais le committer,
+  et restreindre les droits NTFS du dossier aux administrateurs.
+-->
+<service>
+  <id>tantana</id>
+  <name>Tantana</name>
+  <description>Tantana - gestion commerciale (Spring Boot, profil prod)</description>
+
+  <executable>java</executable>
+  <!-- Ajuster -Xmx selon la memoire du serveur (1 Go suffit pour une PME). -->
+  <arguments>-Xms256m -Xmx1g -Dfile.encoding=UTF-8 -Duser.timezone=Indian/Antananarivo -jar "%BASE%\tantana.war"</arguments>
+  <workingdirectory>%BASE%</workingdirectory>
+
+  <!-- ===== Configuration (lue par application.properties / application-prod.properties) ===== -->
+  <env name="SPRING_PROFILES_ACTIVE" value="prod"/>
+  <env name="DB_URL" value="jdbc:postgresql://localhost:5432/TANTANA_PROD"/>
+  <env name="DB_USERNAME" value="tantana"/>
+  <env name="DB_PASSWORD" value="A_REMPLACER"/>
+  <env name="PORT" value="8080"/>
+  <env name="LOG_FILE" value="%BASE%\logs\tantana.log"/>
+
+  <!--
+    Acces depuis d'autres postes du reseau en HTTP simple (sans HTTPS) :
+    le profil prod impose un cookie de session "Secure", que le navigateur
+    refuse hors de localhost en HTTP. Decommenter UNIQUEMENT sur un reseau
+    local de confiance ; sinon placer un proxy HTTPS (ex. Caddy) devant.
+  -->
+  <!-- <env name="SERVER_SERVLET_SESSION_COOKIE_SECURE" value="false"/> -->
+
+  <!-- Journaux de WinSW (stdout/stderr) ; les logs applicatifs vont dans LOG_FILE -->
+  <logpath>%BASE%\logs</logpath>
+  <log mode="roll-by-size">
+    <sizeThreshold>10240</sizeThreshold>
+    <keepFiles>5</keepFiles>
+  </log>
+
+  <startmode>Automatic</startmode>
+  <delayedAutoStart>true</delayedAutoStart>
+  <!-- Attendre PostgreSQL au demarrage de Windows (verifier le nom exact du service : Get-Service postgresql*) -->
+  <!-- <depend>postgresql-x64-16</depend> -->
+  <onfailure action="restart" delay="10 sec"/>
+  <onfailure action="restart" delay="30 sec"/>
+  <resetfailure>1 hour</resetfailure>
+  <stoptimeout>30 sec</stoptimeout>
+</service>

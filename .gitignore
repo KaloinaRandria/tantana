@@ -42,3 +42,6 @@ src/main/resources/application-secret.properties
 
 ### Graphify ###
 graphify-out/
+
+### Deploiement : configuration remplie (mot de passe BD) ###
+deploy/tantana-service.xml
