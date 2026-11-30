@@ -11,17 +11,21 @@
 #>
 param(
     [string]$Dossier = 'C:\tantana',
-    [string]$War = (Join-Path $PSScriptRoot '..\target\tantana.war'),
+    [string]$War,
     [int]$Port = 8080
 )
 $ErrorActionPreference = 'Stop'
+
+# Dossier du script : $PSScriptRoot est vide dans les valeurs par defaut des parametres sous PowerShell 5.1
+$scripts = Split-Path -Parent $MyInvocation.MyCommand.Path
+if (-not $War) { $War = Join-Path $scripts '..\target\tantana.war' }
 
 if (-not (Test-Path $War)) { throw "War introuvable : $War" }
 $cible = Join-Path $Dossier 'tantana.war'
 $precedent = Join-Path $Dossier 'tantana.war.precedent'
 
 Write-Host '1/4 Sauvegarde de la base...'
-& (Join-Path $PSScriptRoot 'sauvegarder.ps1') -Dossier (Join-Path $Dossier 'backups')
+& (Join-Path $scripts 'sauvegarder.ps1') -Dossier (Join-Path $Dossier 'backups')
 
 Write-Host '2/4 Arret du service...'
 Stop-Service tantana

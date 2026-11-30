@@ -12,10 +12,14 @@
 param(
     [string]$Dossier = 'C:\tantana',
     [Parameter(Mandatory = $true)][string]$WinSW,
-    [string]$War = (Join-Path $PSScriptRoot '..\target\tantana.war'),
+    [string]$War,
     [int]$Port = 8080
 )
 $ErrorActionPreference = 'Stop'
+
+# Dossier du script : $PSScriptRoot est vide dans les valeurs par defaut des parametres sous PowerShell 5.1
+$scripts = Split-Path -Parent $MyInvocation.MyCommand.Path
+if (-not $War) { $War = Join-Path $scripts '..\target\tantana.war' }
 
 $admin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if (-not $admin) { throw 'Lancer ce script dans un PowerShell administrateur.' }
@@ -31,7 +35,7 @@ foreach ($d in @($Dossier, "$Dossier\logs", "$Dossier\backups")) {
 # Configuration du service : creee depuis le modele, jamais ecrasee
 $xml = Join-Path $Dossier 'tantana-service.xml'
 if (-not (Test-Path $xml)) {
-    Copy-Item (Join-Path $PSScriptRoot 'tantana-service.xml.exemple') $xml
+    Copy-Item (Join-Path $scripts 'tantana-service.xml.exemple') $xml
     # Droits : administrateurs et SYSTEM uniquement (le fichier contient le mot de passe BD)
     # (SID plutot que noms : independant de la langue de Windows)
     icacls $Dossier /inheritance:r /grant:r '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-18:(OI)(CI)F' | Out-Null
@@ -46,7 +50,7 @@ if (Select-String -Path $xml -Pattern 'A_REMPLACER' -Quiet) {
 Copy-Item $War (Join-Path $Dossier 'tantana.war') -Force
 Copy-Item $WinSW (Join-Path $Dossier 'tantana-service.exe') -Force
 # Script de sauvegarde a cote de l'application (utilise par la tache planifiee)
-Copy-Item (Join-Path $PSScriptRoot 'sauvegarder.ps1') (Join-Path $Dossier 'sauvegarder.ps1') -Force
+Copy-Item (Join-Path $scripts 'sauvegarder.ps1') (Join-Path $Dossier 'sauvegarder.ps1') -Force
 
 $exe = Join-Path $Dossier 'tantana-service.exe'
 if (-not (Get-Service tantana -ErrorAction SilentlyContinue)) {
