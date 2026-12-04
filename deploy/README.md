@@ -32,12 +32,12 @@ Toutes les commandes se lancent depuis la racine du projet, dans un PowerShell *
 
 2. **Créer la base** (choisir un vrai mot de passe) :
    ```powershell
-   psql -U postgres -v mdp="MotDePasseFort" -f deploy/sql/01_creer_base.sql
+   psql -U postgres -v mdp="kaloina1501" -f deploy/sql/01_creer_base.sql
    ```
 
 3. **Préparer le dossier** `C:\tantana`. Ce premier passage crée `tantana-service.xml` puis s'arrête :
    ```powershell
-   powershell -ExecutionPolicy Bypass -File deploy\installer.ps1 -WinSW C:\chemin\WinSW-x64.exe
+   powershell -ExecutionPolicy Bypass -File deploy\installer.ps1 -WinSW "$env:USERPROFILE\Downloads\winsw\WinSW-x64.exe"
    ```
    Renseigner `DB_PASSWORD` dans `C:\tantana\tantana-service.xml`. Décommenter `<depend>` avec le nom du service PostgreSQL (`Get-Service postgresql*`).
 
@@ -45,7 +45,7 @@ Toutes les commandes se lancent depuis la racine du projet, dans un PowerShell *
 
 5. **Créer le premier ADMIN** :
    ```powershell
-   psql -U postgres -d TANTANA_PROD -v mdp="Provisoire2026!" -v email="admin@entreprise.mg" -f deploy/sql/02_creer_admin.sql
+   psql -U postgres -d TANTANA_PROD -v mdp="tantana" -v email="admin@tantana.mg" -f deploy/sql/02_creer_admin.sql
    ```
    Se connecter sur `http://localhost:8080/tantana` avec `admin` : le changement de mot de passe est imposé. L'admin crée ensuite les autres comptes et saisit les référentiels et paramètres (TVA…) depuis l'application.
 
