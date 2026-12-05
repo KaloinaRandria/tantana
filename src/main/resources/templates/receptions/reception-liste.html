@@ -14,9 +14,9 @@
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <p class="text-muted mb-0"><span th:text="${page.totalElements}">0</span> réception(s)</p>
-        <a th:href="@{/achats/receptions(statut='SAISIE')}" class="btn btn-warning">
+        <a th:href="@{/achats/receptions(statut='SAISIE')}" class="btn btn-outline-secondary">
             <i class="bi bi-hourglass-split"></i> À valider
-            <span class="badge text-bg-light ms-1" th:text="${receptionsAValider}">0</span>
+            <span class="badge text-bg-warning ref" th:text="${receptionsAValider}">0</span>
         </a>
     </div>
 
@@ -60,12 +60,12 @@
                 </thead>
                 <tbody>
                 <tr th:if="${page.empty}">
-                    <td colspan="7" class="text-center text-muted py-4">Aucune réception trouvée.</td>
+                    <td colspan="7" class="text-center text-muted py-4">Aucune réception trouvée</td>
                 </tr>
                 <tr th:each="r : ${page.content}">
-                    <td><a th:href="@{/achats/receptions/{id}(id=${r.id})}" class="fw-semibold text-decoration-none"
+                    <td><a th:href="@{/achats/receptions/{id}(id=${r.id})}" class="ref"
                            th:text="${r.numero}">BR</a></td>
-                    <td><a th:href="@{/achats/commandes/{id}(id=${r.commande.id})}" class="text-decoration-none"
+                    <td><a th:href="@{/achats/commandes/{id}(id=${r.commande.id})}" class="ref"
                            th:text="${r.commande.numero}">CA</a></td>
                     <td th:text="${r.commande.fournisseur.nom}">Fournisseur</td>
                     <td th:text="${#temporals.format(r.dateReception, 'dd/MM/yyyy')}">date</td>

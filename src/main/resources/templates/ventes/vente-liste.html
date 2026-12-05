@@ -14,10 +14,10 @@
 
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
         <div class="d-flex gap-2">
-            <a th:href="@{/ventes(statut='A_VALIDER')}" class="btn btn-warning" th:if="${ventesAValider > 0}">
+            <a th:href="@{/ventes(statut='A_VALIDER')}" class="btn btn-outline-secondary" th:if="${ventesAValider > 0}">
                 <i class="bi bi-hourglass-split"></i> À contrôler
-                <span class="badge text-bg-light ms-1" th:text="${ventesAValider}">0</span></a>
-            <a th:href="@{/ventes(impayees=true)}" class="btn" th:classappend="${impayees} ? 'btn-danger' : 'btn-outline-danger'">
+                <span class="badge text-bg-warning ref" th:text="${ventesAValider}">0</span></a>
+            <a th:href="@{/ventes(impayees=true)}" class="btn" th:classappend="${impayees} ? 'btn-danger' : 'btn-outline-secondary'">
                 <i class="bi bi-wallet2"></i> Impayées</a>
             <a th:if="${impayees}" th:href="@{/ventes}" class="btn btn-outline-secondary">Toutes</a>
         </div>
@@ -63,11 +63,11 @@
                 </thead>
                 <tbody>
                 <tr th:if="${page.empty}">
-                    <td colspan="8" class="text-center text-muted py-4">Aucune vente trouvée.</td>
+                    <td colspan="8" class="text-center text-muted py-4">Aucune vente trouvée</td>
                 </tr>
                 <tr th:each="v : ${page.content}">
-                    <td><a th:href="@{/ventes/{id}(id=${v.id})}" class="fw-semibold text-decoration-none"
-                           th:classappend="${v.numero == null} ? 'text-muted fst-italic'" th:text="${v.libelle}">FV</a></td>
+                    <td><a th:href="@{/ventes/{id}(id=${v.id})}" class="text-decoration-none"
+                           th:classappend="${v.numero == null} ? 'text-muted' : 'ref'" th:text="${v.libelle}">FV</a></td>
                     <td th:text="${#temporals.format(v.dateVente, 'dd/MM/yyyy')}">date</td>
                     <td th:text="${v.client.nom}">Client</td>
                     <td class="small" th:text="${v.vendeur.nomComplet}">Vendeur</td>

@@ -31,7 +31,7 @@
                             <option th:each="d : ${devises}" th:value="${d.id}" th:text="${d.code} + ' — ' + ${d.libelle} + (${d.actif} ? '' : ' (désactivée)')">USD</option>
                         </select>
                         <div class="invalid-feedback" th:errors="*{devise.id}">Erreur</div>
-                        <div class="form-text">Proposée par défaut sur ses commandes.</div>
+                        <div class="form-text">Proposée par défaut sur ses commandes</div>
                     </div>
                     <div class="col-md-6">
                         <label for="pays" class="form-label">Pays <span class="text-danger">*</span></label>

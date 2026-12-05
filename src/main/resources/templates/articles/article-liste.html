@@ -35,7 +35,7 @@
                 </thead>
                 <tbody>
                 <tr th:if="${page.empty}">
-                    <td colspan="5" class="text-center text-muted py-4">Aucun article trouvé.</td>
+                    <td colspan="5" class="text-center text-muted py-4">Aucun article trouvé</td>
                 </tr>
                 <tr th:each="a : ${page.content}" th:classappend="${!a.actif} ? 'text-muted'">
                     <td><code th:text="${a.reference}">ART-0001</code></td>

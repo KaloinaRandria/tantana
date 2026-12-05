@@ -35,7 +35,7 @@
                 </thead>
                 <tbody>
                 <tr th:if="${page.empty}">
-                    <td colspan="7" class="text-center text-muted py-4">Aucun client trouvé.</td>
+                    <td colspan="7" class="text-center text-muted py-4">Aucun client trouvé</td>
                 </tr>
                 <tr th:each="c : ${page.content}" th:classappend="${!c.actif} ? 'text-muted'">
                     <td>

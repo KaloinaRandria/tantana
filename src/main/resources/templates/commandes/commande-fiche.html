@@ -66,7 +66,7 @@
         <div class="col-md-6">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
-                    <h3 class="h6 text-uppercase text-muted">Fournisseur</h3>
+                    <h3 class="h6">Fournisseur</h3>
                     <div class="fw-semibold" th:text="${c.fournisseur.nom}">Nom</div>
                     <div class="small text-muted" th:text="${c.fournisseur.pays}">Pays</div>
                     <div class="small" th:if="${c.fournisseur.contact}" th:text="${c.fournisseur.contact}">contact</div>
@@ -81,7 +81,7 @@
         <div class="col-md-6">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
-                    <h3 class="h6 text-uppercase text-muted">Conditions</h3>
+                    <h3 class="h6">Conditions</h3>
                     <dl class="row small mb-0">
                         <dt class="col-6 fw-normal text-muted">Date de commande</dt>
                         <dd class="col-6 mb-1" th:text="${#temporals.format(c.dateCommande, 'dd/MM/yyyy')}">date</dd>
@@ -156,7 +156,7 @@
     </div>
 
     <!-- ===== Receptions de la commande ===== -->
-    <h3 class="h6 text-uppercase text-muted mt-4 mb-3">Réceptions</h3>
+    <h3 class="h6 mt-4 mb-3">Réceptions</h3>
     <div class="card border-0 shadow-sm">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
@@ -174,11 +174,11 @@
                 <tr th:if="${receptions.empty}">
                     <td colspan="6" class="text-center text-muted py-3">
                         Aucune réception pour le moment.
-                        <th:block th:if="${peutReceptionner}"> Utilisez « Saisir une réception » quand la marchandise arrive.</th:block>
+                        <th:block th:if="${peutReceptionner}"> Utilisez « Saisir une réception » quand la marchandise arrive</th:block>
                     </td>
                 </tr>
                 <tr th:each="r : ${receptions}">
-                    <td><a th:href="@{/achats/receptions/{id}(id=${r.id})}" class="fw-semibold text-decoration-none"
+                    <td><a th:href="@{/achats/receptions/{id}(id=${r.id})}" class="ref"
                            th:text="${r.numero}">BR</a></td>
                     <td th:text="${#temporals.format(r.dateReception, 'dd/MM/yyyy')}">date</td>
                     <td th:text="${r.transitaire.nom}">Transitaire</td>

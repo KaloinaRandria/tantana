@@ -66,7 +66,7 @@
         <strong><i class="bi bi-x-octagon"></i> Rejetée par <span th:text="${r.validePar?.nomComplet}">X</span>
             le <span th:text="${#temporals.format(r.dateValidation, 'dd/MM/yyyy à HH:mm')}">date</span> :</strong>
         <span th:text="${r.motifRejet}">motif</span>
-        <div class="small" th:if="${auteur}">Corrigez la saisie (bouton « Modifier ») : elle repartira en validation.</div>
+        <div class="small" th:if="${auteur}">Corrigez la saisie (bouton « Modifier ») : elle repartira en validation</div>
     </div>
     <div th:if="${r.statut.name() == 'VALIDEE'}" class="alert alert-success">
         <i class="bi bi-check2-circle"></i>
@@ -79,7 +79,7 @@
         <div class="col-md-6">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body small">
-                    <h3 class="h6 text-uppercase text-muted">Arrivage</h3>
+                    <h3 class="h6">Arrivage</h3>
                     <dl class="row mb-0">
                         <dt class="col-5 fw-normal text-muted">Date de réception</dt>
                         <dd class="col-7 mb-1" th:text="${#temporals.format(r.dateReception, 'dd/MM/yyyy')}">date</dd>
@@ -100,7 +100,7 @@
         <div class="col-md-6">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body small">
-                    <h3 class="h6 text-uppercase text-muted">Montants (Ariary)</h3>
+                    <h3 class="h6">Montants (Ariary)</h3>
                     <dl class="row mb-0">
                         <dt class="col-7 fw-normal text-muted">Marchandises reçues (prix × taux du jour)</dt>
                         <dd class="col-5 mb-1 text-end"
@@ -165,14 +165,14 @@
 
     <!-- ===== Frais ===== -->
     <div class="card border-0 shadow-sm">
-        <div class="card-body pb-0 flex-grow-0"><h3 class="h6 text-uppercase text-muted">Frais du transitaire</h3></div>
+        <div class="card-body pb-0 flex-grow-0"><h3 class="h6">Frais du transitaire</h3></div>
         <div class="table-responsive">
             <table class="table align-middle mb-0">
                 <thead class="table-light">
                 <tr><th>Type</th><th>N° de facture</th><th>Commentaire</th><th class="text-end">Montant (MGA)</th></tr>
                 </thead>
                 <tbody>
-                <tr th:if="${r.frais.empty}"><td colspan="4" class="text-center text-muted py-3">Aucun frais saisi.</td></tr>
+                <tr th:if="${r.frais.empty}"><td colspan="4" class="text-center text-muted py-3">Aucun frais saisi</td></tr>
                 <tr th:each="f : ${r.frais}">
                     <td th:text="${f.type.libelle}">Type</td>
                     <td th:text="${f.referenceFacture}">ref</td>

@@ -69,11 +69,11 @@
                 </thead>
                 <tbody>
                 <tr th:if="${page.empty}">
-                    <td colspan="6" class="text-center text-muted py-4">Aucune commande trouvée.</td>
+                    <td colspan="6" class="text-center text-muted py-4">Aucune commande trouvée</td>
                 </tr>
                 <tr th:each="c : ${page.content}">
                     <td>
-                        <a th:href="@{/achats/commandes/{id}(id=${c.id})}" class="fw-semibold text-decoration-none"
+                        <a th:href="@{/achats/commandes/{id}(id=${c.id})}" class="ref"
                            th:text="${c.numero}">CA-2026-0001</a>
                     </td>
                     <td th:text="${c.fournisseur.nom}">Fournisseur</td>

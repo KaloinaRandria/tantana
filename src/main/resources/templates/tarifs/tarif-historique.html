@@ -36,7 +36,7 @@
                 </thead>
                 <tbody>
                 <tr th:if="${historique.empty}">
-                    <td colspan="6" class="text-center text-muted py-4">Aucun changement de prix enregistré.</td>
+                    <td colspan="6" class="text-center text-muted py-4">Aucun changement de prix enregistré</td>
                 </tr>
                 <tr th:each="h : ${historique}">
                     <td class="text-nowrap" th:text="${#temporals.format(h.dateModification, 'dd/MM/yyyy HH:mm')}">date</td>
