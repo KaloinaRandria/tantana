@@ -23,14 +23,14 @@
         <strong><i class="bi bi-x-octagon"></i> Rejetée par
             <span th:text="${reception.validePar?.nomComplet}">contrôleur</span> :</strong>
         <span th:text="${reception.motifRejet}">motif</span>
-        <div class="small">Corrigez puis enregistrez : la réception repartira en validation.</div>
+        <div class="small">Corrigez puis enregistrez : la réception repartira en validation</div>
     </div>
 
     <!-- ===== Arrivage ===== -->
     <div class="card border-0 shadow-sm mb-3">
         <div class="card-body">
             <div class="d-flex flex-wrap justify-content-between mb-3">
-                <h2 class="h6 text-uppercase text-muted mb-0">Arrivage</h2>
+                <h2 class="h6 mb-0">Arrivage</h2>
                 <span class="small text-muted">
                     Commande <strong th:text="*{numeroCommande}">CA</strong> — <span th:text="*{fournisseur}">Fournisseur</span>
                 </span>
@@ -61,7 +61,7 @@
                         <span class="input-group-text">MGA</span>
                         <div class="invalid-feedback" th:errors="*{tauxChange}">Erreur</div>
                     </div>
-                    <div class="form-text">Sert à calculer le coût d'entrée en stock.</div>
+                    <div class="form-text">Sert à calculer le coût d'entrée en stock</div>
                 </div>
                 <div class="col-12">
                     <label for="observations" class="form-label">Observations</label>
@@ -75,7 +75,7 @@
     <!-- ===== Quantites ===== -->
     <div class="card border-0 shadow-sm mb-3">
         <div class="card-body">
-            <h2 class="h6 text-uppercase text-muted mb-1">Quantités réellement arrivées</h2>
+            <h2 class="h6 mb-1">Quantités réellement arrivées</h2>
             <p class="small text-muted mb-3">
                 Pré-rempli avec le reste attendu : corrigez avec ce qui est vraiment arrivé.
                 « Reçue » = en bon état (entre en stock) ; « Refusée » = abîmée ou manquante (tracée, n'entre pas en stock).
@@ -128,12 +128,12 @@
     <div class="card border-0 shadow-sm mb-3">
         <div class="card-body">
             <div class="d-flex justify-content-between align-items-center mb-1">
-                <h2 class="h6 text-uppercase text-muted mb-0">Frais du transitaire (Ariary)</h2>
+                <h2 class="h6 mb-0">Frais du transitaire (Ariary)</h2>
                 <button type="button" class="btn btn-sm btn-outline-primary" id="ajouter-frais">
                     <i class="bi bi-plus-lg"></i> Ajouter un frais
                 </button>
             </div>
-            <p class="small text-muted mb-3">Enregistrés à part : ils ne modifient pas le coût des articles en stock.</p>
+            <p class="small text-muted mb-3">Enregistrés à part : ils ne modifient pas le coût des articles en stock</p>
             <div class="table-responsive">
                 <table class="table align-middle mb-0" id="table-frais">
                     <thead class="table-light">

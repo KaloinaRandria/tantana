@@ -70,7 +70,7 @@
                 </thead>
                 <tbody>
                 <tr th:if="${page.empty}">
-                    <td colspan="10" class="text-center text-muted py-4">Aucun mouvement pour cet article.</td>
+                    <td colspan="10" class="text-center text-muted py-4">Aucun mouvement pour cet article</td>
                 </tr>
                 <tr th:each="m : ${page.content}">
                     <td class="text-nowrap" th:text="${#temporals.format(m.dateMouvement, 'dd/MM/yyyy HH:mm')}">date</td>

@@ -34,7 +34,7 @@
                 </thead>
                 <tbody>
                 <tr th:if="${page.empty}">
-                    <td colspan="6" class="text-center text-muted py-4">Aucun fournisseur trouvé.</td>
+                    <td colspan="6" class="text-center text-muted py-4">Aucun fournisseur trouvé</td>
                 </tr>
                 <tr th:each="f : ${page.content}" th:classappend="${!f.actif} ? 'text-muted'">
                     <td class="fw-semibold" th:text="${f.nom}">Nom</td>

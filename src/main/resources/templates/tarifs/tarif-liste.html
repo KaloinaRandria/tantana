@@ -47,7 +47,7 @@
                 </thead>
                 <tbody>
                 <tr th:if="${page.empty}">
-                    <td colspan="8" class="text-center text-muted py-4">Aucun article actif.</td>
+                    <td colspan="8" class="text-center text-muted py-4">Aucun article actif</td>
                 </tr>
                 <tr th:each="t : ${page.content}" th:classappend="${t.sousRevient} ? 'table-danger'">
                     <td>

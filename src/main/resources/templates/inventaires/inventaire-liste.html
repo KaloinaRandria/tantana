@@ -68,10 +68,10 @@
                 </thead>
                 <tbody>
                 <tr th:if="${page.empty}">
-                    <td colspan="6" class="text-center text-muted py-4">Aucun inventaire.</td>
+                    <td colspan="6" class="text-center text-muted py-4">Aucun inventaire</td>
                 </tr>
                 <tr th:each="i : ${page.content}">
-                    <td><a th:href="@{/stock/inventaires/{id}(id=${i.id})}" class="fw-semibold text-decoration-none"
+                    <td><a th:href="@{/stock/inventaires/{id}(id=${i.id})}" class="ref"
                            th:text="${i.numero}">INV</a></td>
                     <td th:text="${#temporals.format(i.dateInventaire, 'dd/MM/yyyy')}">date</td>
                     <td th:text="${i.type.libelle}">Type</td>

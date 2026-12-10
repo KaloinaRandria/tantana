@@ -159,10 +159,28 @@
     </dependencies>
 
     <build>
+        <!-- Nom stable du livrable : target/tantana.war -->
+        <finalName>tantana</finalName>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <!-- Le war livre en production n'embarque ni les secrets locaux, ni la
+                     configuration dev, ni les donnees de dev / test (comptes a mot de passe
+                     connu). Ils restent dans target/classes pour spring-boot:run et les tests. -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-war-plugin</artifactId>
+                <configuration>
+                    <packagingExcludes>
+                        WEB-INF/classes/application-secret.properties,
+                        WEB-INF/classes/application-dev.properties,
+                        WEB-INF/classes/application-secret.properties.example,
+                        WEB-INF/classes/db/dev/**,
+                        WEB-INF/classes/db/test/**
+                    </packagingExcludes>
+                </configuration>
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

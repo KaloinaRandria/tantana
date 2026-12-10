@@ -63,10 +63,10 @@
                                    th:classappend="${#fields.hasErrors('code')} ? 'is-invalid'">
                             <div class="invalid-feedback" th:errors="*{code}">Erreur</div>
                             <div class="form-text" th:unless="${enModification}">
-                                <th:block th:if="${liste.name() == 'DEVISES'}">Code ISO 4217 à 3 lettres.</th:block>
+                                <th:block th:if="${liste.name() == 'DEVISES'}">Code ISO 4217 à 3 lettres</th:block>
                                 <th:block th:unless="${liste.name() == 'DEVISES'}">Majuscules, chiffres et _ .</th:block>
                                 Le code ne pourra plus être modifié ensuite.</div>
-                            <div class="form-text" th:if="${enModification}">Le code est figé.</div>
+                            <div class="form-text" th:if="${enModification}">Le code est figé</div>
                         </div>
 
                         <div class="mb-3">
@@ -75,7 +75,7 @@
                                    th:autofocus="${enModification}"
                                    th:classappend="${#fields.hasErrors('libelle')} ? 'is-invalid'">
                             <div class="invalid-feedback" th:errors="*{libelle}">Erreur</div>
-                            <div class="form-text">Affiché partout dans l'application.</div>
+                            <div class="form-text">Affiché partout dans l'application</div>
                         </div>
 
                         <!-- Modes de paiement -->
@@ -94,7 +94,7 @@
                             <div class="form-check form-switch mb-3">
                                 <input class="form-check-input" type="checkbox" th:field="*{referenceObligatoire}">
                                 <label class="form-check-label" for="referenceObligatoire1">Référence obligatoire à l'encaissement</label>
-                                <div class="form-text">N° de transaction, de chèque ou de virement (rapprochement).</div>
+                                <div class="form-text">N° de transaction, de chèque ou de virement (rapprochement)</div>
                             </div>
                         </th:block>
 
@@ -102,7 +102,7 @@
                         <div th:if="${liste.name() == 'MOTIFS_ECART'}" class="form-check form-switch mb-3">
                             <input class="form-check-input" type="checkbox" th:field="*{commentaireObligatoire}">
                             <label class="form-check-label" for="commentaireObligatoire1">Commentaire obligatoire</label>
-                            <div class="form-text">Le compteur doit préciser l'écart (ex. « Autre »).</div>
+                            <div class="form-text">Le compteur doit préciser l'écart (ex. « Autre »)</div>
                         </div>
 
                         <!-- Devises -->
@@ -146,7 +146,7 @@
                         </thead>
                         <tbody>
                         <tr th:if="${#lists.isEmpty(valeurs)}">
-                            <td colspan="7" class="text-center text-muted py-4">Aucune valeur.</td>
+                            <td colspan="7" class="text-center text-muted py-4">Aucune valeur</td>
                         </tr>
                         <tr th:each="v : ${valeurs}"
                             th:classappend="${(!v.actif ? 'text-muted ' : '') + (v.id == form.id ? 'table-primary' : '')}">

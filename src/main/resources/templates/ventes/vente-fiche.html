@@ -177,9 +177,9 @@
         <div class="col-md-6">
             <div class="card border-0 shadow-sm h-100" sec:authorize="hasAnyRole('ADMIN','CHECKER')" th:if="${v.numero != null}">
                 <div class="card-body small">
-                    <h3 class="h6 text-uppercase text-muted">Marge (figée à la facturation)</h3>
+                    <h3 class="h6">Marge (figée à la facturation)</h3>
                     <p th:if="${v.montantAvoirs.signum() > 0}" class="text-muted mb-2">
-                        <i class="bi bi-info-circle"></i> Avant avoirs : la marge nette (avoirs déduits) figure sur la page d’accueil.</p>
+                        <i class="bi bi-info-circle"></i> Avant avoirs : la marge nette (avoirs déduits) figure sur la page d’accueil</p>
                     <dl class="row mb-0">
                         <dt class="col-7 fw-normal text-muted" th:text="|Chiffre d'affaires${ht}|">Chiffre d'affaires HT</dt>
                         <dd class="col-5 text-end mb-1" th:text="${#numbers.formatDecimal(v.totalHt, 1, 'WHITESPACE', 2, 'COMMA')}">0</dd>
@@ -230,7 +230,7 @@
         <div class="card border-0 shadow-sm mt-3">
             <div class="card-body">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                    <h3 class="h6 text-uppercase text-muted mb-0">
+                    <h3 class="h6 mb-0">
                         Encaissement
                         <span class="badge ms-1" th:classappend="'text-bg-' + ${v.statutPaiement.couleur}"
                               th:text="${v.statutPaiement.libelle}">Statut</span>
@@ -295,13 +295,13 @@
                         </tbody>
                     </table>
                 </div>
-                <p th:if="${paiements.empty}" class="text-muted small mb-0">Aucun paiement enregistré.</p>
+                <p th:if="${paiements.empty}" class="text-muted small mb-0">Aucun paiement enregistré</p>
             </div>
         </div>
 
         <div class="card border-0 shadow-sm mt-3" th:unless="${avoirs.empty}">
             <div class="card-body">
-                <h3 class="h6 text-uppercase text-muted">Avoirs</h3>
+                <h3 class="h6">Avoirs</h3>
                 <div class="table-responsive">
                     <table class="table table-sm align-middle mb-0">
                         <thead class="table-light">
@@ -309,7 +309,7 @@
                         </thead>
                         <tbody>
                         <tr th:each="a : ${avoirs}">
-                            <td class="fw-semibold" th:text="${a.numero}">AV</td>
+                            <td class="ref" th:text="${a.numero}">AV</td>
                             <td th:text="${#temporals.format(a.dateAvoir, 'dd/MM/yyyy')}">date</td>
                             <td class="small" th:text="${a.motif}">motif</td>
                             <td class="small">
@@ -364,7 +364,7 @@
                                        placeholder="N° de transaction">
                             </div>
                         </div>
-                        <div class="form-text">Référence obligatoire sauf en espèces (rapprochement mobile money, chèque, virement).</div>
+                        <div class="form-text">Référence obligatoire sauf en espèces (rapprochement mobile money, chèque, virement)</div>
                     </div>
                     <div class="modal-footer border-0 pt-0">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>

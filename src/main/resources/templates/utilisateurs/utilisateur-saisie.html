@@ -27,7 +27,7 @@
         <div class="col-lg-5">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
-                    <h2 class="h6 text-uppercase text-muted mb-3">Compte</h2>
+                    <h2 class="h6 mb-3">Compte</h2>
                     <div class="mb-3">
                         <label for="username" class="form-label">Identifiant de connexion <span class="text-danger">*</span></label>
                         <input type="text" th:field="*{username}" class="form-control" maxlength="50" autocomplete="off"
@@ -35,7 +35,7 @@
                                th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'"
                                placeholder="ex. rakoto.jean">
                         <div class="invalid-feedback" th:errors="*{username}">Erreur</div>
-                        <div class="form-text" th:if="${utilisateur != null}">L'identifiant ne se modifie pas : il apparaît dans l'historique des opérations.</div>
+                        <div class="form-text" th:if="${utilisateur != null}">L'identifiant ne se modifie pas : il apparaît dans l'historique des opérations</div>
                     </div>
                     <div class="mb-3">
                         <label for="nomComplet" class="form-label">Nom complet <span class="text-danger">*</span></label>
@@ -74,7 +74,7 @@
         <div class="col-lg-7">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
-                    <h2 class="h6 text-uppercase text-muted mb-1">Rôles <span class="text-danger">*</span></h2>
+                    <h2 class="h6 mb-1">Rôles <span class="text-danger">*</span></h2>
                     <p class="small text-muted">Un utilisateur peut cumuler plusieurs rôles. Le double contrôle (MAKER / CHECKER)
                         garantit qu'une même personne ne valide jamais sa propre saisie.</p>
                     <div class="invalid-feedback d-block mb-2" th:if="${#fields.hasErrors('roleIds')}" th:errors="*{roleIds}">Erreur</div>
@@ -89,7 +89,7 @@
                                 <code class="small ms-1" th:text="${r.code}">CODE</code>
                                 <span class="d-block small text-muted" th:text="${r.description}">description</span>
                                 <span class="d-block small text-warning-emphasis" th:if="${verrou}">
-                                    <i class="bi bi-lock"></i> Vous ne pouvez pas retirer votre propre rôle Administrateur.</span>
+                                    <i class="bi bi-lock"></i> Vous ne pouvez pas retirer votre propre rôle Administrateur</span>
                             </span>
                         </label>
                     </div>
