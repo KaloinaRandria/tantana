@@ -116,7 +116,7 @@
                           th:text="${p.retards.size()}">0</span>
                 </div>
                 <div class="card-body d-flex flex-column gap-1 planning-panneau">
-                    <div th:if="${p.retards.empty}" class="small text-muted">Aucun retard.</div>
+                    <div th:if="${p.retards.empty}" class="small text-muted">Aucun retard</div>
                     <th:block th:each="e : ${p.retards}">
                         <a th:replace="~{:: evenement(${e}, true, false, true)}"></a>
                     </th:block>
@@ -128,7 +128,7 @@
                     <span class="badge rounded-pill text-bg-light border" th:text="${p.duJour.size()}">0</span>
                 </div>
                 <div class="card-body d-flex flex-column gap-1 planning-panneau">
-                    <div th:if="${p.duJour.empty}" class="small text-muted">Rien de prévu aujourd'hui.</div>
+                    <div th:if="${p.duJour.empty}" class="small text-muted">Rien de prévu aujourd'hui</div>
                     <th:block th:each="e : ${p.duJour}">
                         <a th:replace="~{:: evenement(${e}, true, false, false)}"></a>
                     </th:block>

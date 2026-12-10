@@ -13,15 +13,15 @@
 <main layout:fragment="content" th:with="t=${tableau}">
     <div th:replace="~{fragments/commun :: alertes}"></div>
 
-    <!-- ===== Bienvenue ===== -->
+    <!-- ===== En-tete : la periode affichee (ADMIN / CHECKER) ou le jour ===== -->
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 en-tete-page">
         <div>
-            <h2 class="h3 mb-1">Bonjour, <span th:text="${utilisateur != null ? utilisateur.nomComplet : #authentication.name}">Nom</span></h2>
-            <div class="sous-titre">
-                Voici l'activité de Tantana
-                <th:block th:if="${t.financier}">sur la période choisie.</th:block>
-                <th:block th:unless="${t.financier}">et ce qui vous attend.</th:block>
+            <h2 class="h3 mb-0" th:if="${t.financier}">Activité · <span th:text="${filtre.periode.libelle}">Cette année</span></h2>
+            <h2 class="h3 mb-0" th:unless="${t.financier}">À traiter</h2>
+            <div class="sous-titre" th:if="${t.financier}">
+                Marges au prix de revient figé à chaque vente, avoirs déduits
             </div>
+            <div class="sous-titre" th:unless="${t.financier}" th:text="${dateDuJour}">Samedi 5 décembre 2026</div>
         </div>
         <div class="d-flex flex-wrap gap-2">
             <a sec:authorize="hasAnyRole('ADMIN','VENDEUR')" th:href="@{/ventes/nouvelle}" class="btn btn-primary">
@@ -35,7 +35,6 @@
     <form th:if="${t.financier}" th:action="@{/}" method="get" class="card border-0 shadow-sm mb-3">
         <div class="card-body py-2">
             <div th:replace="~{fragments/commun :: periode(${filtre})}"></div>
-            <div class="small text-muted mt-1">Marges calculées sur le prix de revient figé à chaque vente, avoirs déduits.</div>
         </div>
     </form>
 
@@ -88,7 +87,7 @@
     </div>
 
     <!-- ===== A traiter (tous) ===== -->
-    <h2 class="h6 text-uppercase mb-2 mt-1">À traiter</h2>
+    <h2 class="h6 mb-2 mt-1" th:if="${t.financier}">À traiter</h2>
     <div class="row g-3 mb-4">
         <div class="col-6 col-xl-3" sec:authorize="hasAnyRole('ADMIN','CHECKER','ACHETEUR')">
             <a th:href="@{/achats/receptions(statut='SAISIE')}" class="card border-0 shadow-sm tuile tuile-lien">
@@ -175,7 +174,7 @@
                         <span class="note">sur la période</span>
                     </div>
                     <div th:if="${r.encaissements.empty}" class="etat-vide">
-                        <i class="bi bi-cash-stack"></i> Aucun encaissement sur la période.
+                        <i class="bi bi-cash-stack"></i> Aucun encaissement sur la période
                     </div>
                     <div th:unless="${r.encaissements.empty}" class="zone-graphique basse">
                         <canvas id="graphique-encaissements" aria-label="Encaissements par mode de paiement" role="img"></canvas>
@@ -207,7 +206,7 @@
                         <span><span class="pastille" style="background:var(--tt-serie-1)"></span><span th:text="|Chiffre d'affaires${ht}|">Chiffre d'affaires HT</span></span>
                         <span><span class="pastille" style="background:var(--tt-serie-2)"></span>Marge nette</span>
                     </div>
-                    <div class="zone-graphique"><canvas id="graphique-mensuel" aria-label="Chiffre d'affaires et marge par mois" role="img"></canvas></div>
+                    <div class="zone-graphique basse"><canvas id="graphique-mensuel" aria-label="Chiffre d'affaires et marge par mois" role="img"></canvas></div>
                     <details class="donnees-graphique">
                         <summary>Voir les données</summary>
                         <table class="table table-sm">
@@ -231,7 +230,7 @@
             <!-- ===== Marge par article ===== -->
             <div class="col-xl-7">
                 <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body pb-0 flex-grow-0"><h2 class="h6 text-uppercase text-muted">Marge par article</h2></div>
+                    <div class="card-body pb-0 flex-grow-0"><h2 class="h6">Marge par article</h2></div>
                     <div class="table-responsive">
                         <table class="table table-sm table-hover align-middle mb-0">
                             <thead class="table-light">
@@ -239,7 +238,7 @@
                                 <th class="text-end">Revient</th><th class="text-end">Marge</th><th class="text-end">%</th></tr>
                             </thead>
                             <tbody>
-                            <tr th:if="${r.parArticle.empty}"><td colspan="6" class="text-center text-muted py-3">Aucune vente sur la période.</td></tr>
+                            <tr th:if="${r.parArticle.empty}"><td colspan="6" class="text-center text-muted py-3">Aucune vente sur la période</td></tr>
                             <tr th:each="l : ${r.parArticle}">
                                 <td><code th:text="${l.libelle}">ART</code> <span class="small" th:text="${l.detail}">Désignation</span></td>
                                 <td class="text-end" th:text="${@nombres.qte(l.quantite)}">0</td>
@@ -258,14 +257,14 @@
             <!-- ===== Creances ===== -->
             <div class="col-xl-5">
                 <div class="card border-0 shadow-sm h-100">
-                    <div class="card-body pb-0 flex-grow-0"><h2 class="h6 text-uppercase text-muted">Créances par client</h2></div>
+                    <div class="card-body pb-0 flex-grow-0"><h2 class="h6">Créances par client</h2></div>
                     <div class="table-responsive">
                         <table class="table table-sm align-middle mb-0">
                             <thead class="table-light">
                             <tr><th>Client</th><th class="text-end">Reste dû</th><th class="text-end">Plus ancienne</th></tr>
                             </thead>
                             <tbody>
-                            <tr th:if="${r.creances.empty}"><td colspan="3" class="text-center text-muted py-3">Aucune créance : tout est encaissé.</td></tr>
+                            <tr th:if="${r.creances.empty}"><td colspan="3" class="text-center text-muted py-3">Aucune créance : tout est encaissé</td></tr>
                             <tr th:each="cr : ${r.creances}">
                                 <td>
                                     <span th:text="${cr.client}">Client</span>
@@ -285,7 +284,7 @@
             <!-- ===== Par client ===== -->
             <div class="col-12">
                 <div class="card border-0 shadow-sm">
-                    <div class="card-body pb-0 flex-grow-0"><h2 class="h6 text-uppercase text-muted">Ventes par client</h2></div>
+                    <div class="card-body pb-0 flex-grow-0"><h2 class="h6">Ventes par client</h2></div>
                     <div class="table-responsive">
                         <table class="table table-sm table-hover align-middle mb-0">
                             <thead class="table-light">
@@ -293,7 +292,7 @@
                                 <th class="text-end">Marge</th><th class="text-end">%</th></tr>
                             </thead>
                             <tbody>
-                            <tr th:if="${r.parClient.empty}"><td colspan="5" class="text-center text-muted py-3">Aucune vente sur la période.</td></tr>
+                            <tr th:if="${r.parClient.empty}"><td colspan="5" class="text-center text-muted py-3">Aucune vente sur la période</td></tr>
                             <tr th:each="l : ${r.parClient}">
                                 <td th:text="${l.libelle}">Client</td>
                                 <td class="text-end" th:text="${@nombres.qte(l.quantite)}">0</td>

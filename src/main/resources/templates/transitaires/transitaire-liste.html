@@ -33,7 +33,7 @@
                 </thead>
                 <tbody>
                 <tr th:if="${page.empty}">
-                    <td colspan="5" class="text-center text-muted py-4">Aucun transitaire trouvé.</td>
+                    <td colspan="5" class="text-center text-muted py-4">Aucun transitaire trouvé</td>
                 </tr>
                 <tr th:each="t : ${page.content}" th:classappend="${!t.actif} ? 'text-muted'">
                     <td class="fw-semibold" th:text="${t.nom}">Nom</td>

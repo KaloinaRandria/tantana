@@ -30,7 +30,8 @@ function couleursTheme() {
         serie1: v('--tt-serie-1'), serie2: v('--tt-serie-2'),
         grille: v('--tt-bordure'), axe: v('--tt-bordure-forte'),
         texte: v('--tt-texte-2'), muet: v('--tt-texte-3'), surface: v('--tt-surface'),
-        infobulle: sombre ? '#e6ebf3' : '#0f172a', infobulleTexte: sombre ? '#0f172a' : '#ffffff'
+        infobulle: sombre ? '#ededed' : '#171717', infobulleTexte: sombre ? '#171717' : '#ffffff',
+        mono: v('--tt-mono')
     };
 }
 
@@ -57,7 +58,7 @@ function dessiner(d) {
     Chart.defaults.plugins.tooltip.bodyColor = COULEURS.infobulleTexte;
     Chart.defaults.plugins.tooltip.padding = 10;
     Chart.defaults.plugins.tooltip.cornerRadius = 8;
-    Chart.defaults.plugins.tooltip.titleFont = {weight: '600'};
+    Chart.defaults.plugins.tooltip.titleFont = {weight: '500'};
     Chart.defaults.plugins.tooltip.boxPadding = 4;
     Chart.defaults.maintainAspectRatio = false;
     Chart.defaults.animation.duration = 500;
@@ -66,9 +67,9 @@ function dessiner(d) {
         beginAtZero: true,
         border: {display: false},
         grid: {color: COULEURS.grille, drawTicks: false},
-        ticks: {padding: 8, callback: (v) => compact(v)}
+        ticks: {padding: 8, maxTicksLimit: 6, font: {family: COULEURS.mono, size: 11}, callback: (v) => compact(v)}
     };
-    const axeCategories = {grid: {display: false}, border: {color: COULEURS.axe}, ticks: {padding: 6, color: COULEURS.texte}};
+    const axeCategories = {grid: {display: false}, border: {color: COULEURS.axe}, ticks: {padding: 6, color: COULEURS.muet, font: {family: COULEURS.mono, size: 11}}};
     const barre = {borderRadius: 4, borderSkipped: 'start', maxBarThickness: 22};
     const infobulleMga = (ctx) => ` ${ctx.dataset.label} : ${fmt.format(ctx.parsed.y ?? ctx.parsed.x)} MGA`;
 
@@ -90,9 +91,11 @@ function dessiner(d) {
             data: {
                 labels: c.libelles,
                 datasets: [
-                    {label: c.periode, data: series[modeCourbe][0], borderColor: COULEURS.serie1, backgroundColor: COULEURS.serie1,
+                    {label: c.periode, data: series[modeCourbe][0], borderColor: COULEURS.serie1, pointBackgroundColor: COULEURS.serie1,
                         borderWidth: 2, cubicInterpolationMode: 'monotone', pointRadius: peu ? 3 : 0, pointHoverRadius: 5,
-                        pointBorderColor: COULEURS.surface, pointBorderWidth: 2, fill: false},
+                        pointBorderColor: COULEURS.surface, pointBorderWidth: 2,
+                        // voile tres leger de la meme teinte sous la courbe : la periode choisie se lit d'un coup d'oeil
+                        fill: 'origin', backgroundColor: (ctx) => voile(ctx.chart, COULEURS.serie1)},
                     {label: 'Période précédente (' + c.periodePrecedente + ')', data: series[modeCourbe][1],
                         borderColor: COULEURS.muet, backgroundColor: COULEURS.muet, borderDash: [5, 4],
                         borderWidth: 2, cubicInterpolationMode: 'monotone', pointRadius: 0, pointHoverRadius: 4, fill: false}
@@ -162,7 +165,7 @@ function dessiner(d) {
                 indexAxis: 'y',
                 plugins: {tooltip: {callbacks: {label: (ctx) => ` ${libelleSerie} : ${fmt.format(ctx.parsed.x)} MGA`}}},
                 scales: {
-                    x: {...axeValeurs, ticks: {...axeValeurs.ticks}},
+                    x: {...axeValeurs, ticks: {...axeValeurs.ticks, maxTicksLimit: 4}},
                     y: {grid: {display: false}, border: {color: COULEURS.axe}, ticks: {color: COULEURS.texte, padding: 6,
                         callback: function (v) { const l = this.getLabelForValue(v); return l.length > 34 ? l.slice(0, 33) + '…' : l; }}}
                 }
@@ -175,4 +178,14 @@ function dessiner(d) {
     if (enc) {
         barresHorizontales(enc, d.encaissementsLibelles, d.encaissementsMontants.map(nombre), 'Encaissé');
     }
+}
+
+/** Degrade vertical d'une seule teinte (14 % -> 0 %) pour le fond sous une courbe. */
+function voile(chart, couleur) {
+    const zone = chart.chartArea;
+    if (!zone) return 'transparent';
+    const g = chart.ctx.createLinearGradient(0, zone.top, 0, zone.bottom);
+    g.addColorStop(0, couleur + '24');
+    g.addColorStop(1, couleur + '00');
+    return g;
 }
