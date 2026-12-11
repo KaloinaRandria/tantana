@@ -45,3 +45,6 @@ graphify-out/
 
 ### Deploiement : configuration remplie (mot de passe BD) ###
 deploy/tantana-service.xml
+
+### Docker préprod ###
+docker-data/

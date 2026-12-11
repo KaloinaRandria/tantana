@@ -1,0 +1,53 @@
+name: tantana-preprod
+
+services:
+  db:
+    image: postgres:16
+    container_name: tantana-preprod-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: TANTANA_PREPROD
+      POSTGRES_USER: tantana
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant dans .env}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8"
+      TZ: Indian/Antananarivo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/preprod/initdb:/docker-entrypoint-initdb.d:ro
+    ports:
+      - "127.0.0.1:5433:5432"      # accès psql / DBeaver depuis le poste uniquement
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tantana -d TANTANA_PREPROD"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: tantana:preprod
+    container_name: tantana-preprod-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy   # Flyway ne démarre qu'une fois la base prête
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://db:5432/TANTANA_PREPROD
+      DB_USERNAME: tantana
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      PORT: 8080
+      LOG_FILE: /app/logs/tantana.log
+      # HTTP simple en local : le cookie Secure du profil prod bloquerait la connexion
+      # depuis un autre poste. À retirer derrière un proxy HTTPS.
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: "false"
+      JAVA_OPTS: "-Xms256m -Xmx768m -Duser.timezone=Indian/Antananarivo -Dfile.encoding=UTF-8"
+    ports:
+      - "8090:8080"
+    volumes:
+      - ./docker-data/logs:/app/logs
+
+volumes:
+  pgdata:
+    name: tantana_preprod_pgdata
