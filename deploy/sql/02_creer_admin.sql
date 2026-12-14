@@ -3,7 +3,10 @@
 -- A executer APRES le premier demarrage de l'application (Flyway doit
 -- avoir cree les tables utilisateur / role / utilisateur_role) :
 --
---   psql -U postgres -d TANTANA_PROD -v mdp="Provisoire2026!" -v email="admin@entreprise.mg" -f deploy/sql/02_creer_admin.sql
+--   docker compose -f docker-compose.preprod.yml exec -T db \
+--     psql -U tantana -d TANTANA_PREPROD \
+--     -v mdp="Provisoire2026!" -v email="admin@entreprise.mg" \
+--     < deploy/sql/02_creer_admin.sql
 --
 -- Le mot de passe est PROVISOIRE : doit_changer_mot_de_passe = TRUE force
 -- son changement a la premiere connexion. Les autres comptes sont ensuite

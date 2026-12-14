@@ -8,7 +8,7 @@ Tantana : application de gestion commerciale (achats, réceptions, stock, ventes
 
 ```powershell
 ./mvnw.cmd spring-boot:run                      # profil dev par défaut -> http://localhost:8080/tantana
-./mvnw.cmd -DskipTests package                  # construit target/tantana.war (sans secrets ni donnees dev, voir deploy/)
+./mvnw.cmd -DskipTests package                  # construit target/tantana.war (sans secrets ni donnees dev)
 ./mvnw.cmd test                                 # tests (contextLoads : nécessite PostgreSQL)
 ./mvnw.cmd test -Dtest=TantanaApplicationTests  # un seul test (ajouter #methode pour une méthode)
 ```
@@ -25,6 +25,10 @@ Pas de linter configuré. La seule suite de tests est `TantanaApplicationTests` 
 - `dev` (`application-dev.properties`, hors git) : base `TANTANA_UAT`, Flyway charge `db/migration` + `db/dev`.
 - `test` : base `TANTANA_TEST`, Flyway charge `db/migration` + `db/test`.
 - `prod` : tout vient de l'environnement, `flyway.clean-disabled`, cache Thymeleaf.
+
+## Déploiement (Docker uniquement)
+
+Guide : `deploy/DEPLOIEMENT_DOCKER_PREPROD.md` ; pile `docker-compose.preprod.yml` (`db`, `app`, `sauvegarde`). Le service `sauvegarde` exécute `docker/sauvegarde/sauvegarder.sh` : `pg_dump` chaque vendredi à 20 h dans `docker-data/backups`, 12 semaines conservées, rattrapage au démarrage. Garder la même version de PostgreSQL pour `db` et `sauvegarde`.
 
 ## Base de données (Flyway)
 

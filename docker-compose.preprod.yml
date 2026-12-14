@@ -48,6 +48,40 @@ services:
     volumes:
       - ./docker-data/logs:/app/logs
 
+  # Sauvegarde de la base chaque vendredi à 20 h (rattrapée au démarrage si elle a été manquée)
+  sauvegarde:
+    image: postgres:16               # même version que db : pg_dump doit correspondre au serveur
+    container_name: tantana-preprod-sauvegarde
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["bash", "/opt/sauvegarde/sauvegarder.sh", "planifier"]
+    environment:
+      PGHOST: db
+      PGDATABASE: TANTANA_PREPROD
+      PGUSER: tantana
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      TZ: Indian/Antananarivo
+      SAUVEGARDE_JOUR: ${SAUVEGARDE_JOUR:-5}              # 1 = lundi ... 5 = vendredi
+      SAUVEGARDE_HEURE: "${SAUVEGARDE_HEURE:-20:00}"
+      SAUVEGARDE_RETENTION: ${SAUVEGARDE_RETENTION:-12}   # semaines conservées
+      SAUVEGARDE_COPIE_ACTIVE: ${SAUVEGARDE_COPIE_DIR:+oui}
+    volumes:
+      - ./docker/sauvegarde:/opt/sauvegarde:ro
+      - ./docker-data/backups:/sauvegardes
+      # Second emplacement (disque externe, NAS) : renseigner SAUVEGARDE_COPIE_DIR dans .env
+      - ${SAUVEGARDE_COPIE_DIR:-./docker-data/backups}:/copie
+    tmpfs:
+      - /var/lib/postgresql/data   # inutilisé ici : évite un volume anonyme créé par l'image
+    healthcheck:
+      test: ["CMD", "bash", "/opt/sauvegarde/sauvegarder.sh", "verifier"]
+      interval: 5m
+      timeout: 10s
+      start_period: 2m
+      retries: 2
+
 volumes:
   pgdata:
     name: tantana_preprod_pgdata
