@@ -1,0 +1,97 @@
+# Pile de PRODUCTION, installée chez le client sans le code source.
+# deploy/prod/preparer_livraison.sh la copie dans le paquet sous le nom docker-compose.yml,
+# en remplaçant VERSION_LIVREE par le numéro de version. Guide : deploy/DEPLOIEMENT_DOCKER_PROD.md
+name: tantana-prod
+
+services:
+  db:
+    image: tantana-postgres:16
+    pull_policy: never               # images fournies dans le paquet : aucun accès Internet
+    container_name: tantana-prod-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: TANTANA_PROD
+      POSTGRES_USER: tantana
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant dans .env}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8"
+      TZ: Indian/Antananarivo
+    volumes:
+      # Volume nommé, pas un dossier Windows : PostgreSQL y serait lent et peu fiable
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/prod/initdb:/docker-entrypoint-initdb.d:ro
+      - ./sql:/opt/sql:ro
+    # Aucun port publié : la base n'est joignable que par l'application
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U tantana -d TANTANA_PROD"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  app:
+    image: tantana:VERSION_LIVREE
+    pull_policy: never
+    container_name: tantana-prod-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://db:5432/TANTANA_PROD
+      DB_USERNAME: tantana
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      PORT: 8080
+      LOG_FILE: /app/logs/tantana.log
+      # Réseau local en HTTP : avec le cookie Secure, aucun autre poste ne pourrait se connecter.
+      # À retirer derrière un proxy HTTPS.
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: "false"
+      JAVA_OPTS: "-Xms256m -Xmx1024m -Duser.timezone=Indian/Antananarivo -Dfile.encoding=UTF-8"
+    ports:
+      - "${PORT_HTTP:-8080}:8080"
+    volumes:
+      - ./docker-data/logs:/app/logs
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 10s
+      timeout: 3s
+      start_period: 3m
+      retries: 3
+
+  # Sauvegarde de la base chaque jour (rattrapée au démarrage si elle a été manquée)
+  sauvegarde:
+    image: tantana-postgres:16       # même version que db : pg_dump doit correspondre au serveur
+    pull_policy: never
+    container_name: tantana-prod-sauvegarde
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["bash", "/opt/sauvegarde/sauvegarder.sh", "planifier"]
+    environment:
+      PGHOST: db
+      PGDATABASE: TANTANA_PROD
+      PGUSER: tantana
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      TZ: Indian/Antananarivo
+      SAUVEGARDE_JOUR: ${SAUVEGARDE_JOUR:-tous}           # tous, ou 1 = lundi ... 7 = dimanche
+      SAUVEGARDE_HEURE: "${SAUVEGARDE_HEURE:-17:00}"      # le poste doit être allumé
+      SAUVEGARDE_RETENTION: ${SAUVEGARDE_RETENTION:-12}   # semaines conservées
+      SAUVEGARDE_COPIE_ACTIVE: ${SAUVEGARDE_COPIE_DIR:+oui}
+    volumes:
+      - ./docker/sauvegarde:/opt/sauvegarde:ro
+      - ./docker-data/backups:/sauvegardes
+      # Second emplacement (disque externe) : renseigner SAUVEGARDE_COPIE_DIR dans .env
+      - ${SAUVEGARDE_COPIE_DIR:-./docker-data/backups}:/copie
+    tmpfs:
+      - /var/lib/postgresql/data   # inutilisé ici : évite un volume anonyme créé par l'image
+    healthcheck:
+      test: ["CMD", "bash", "/opt/sauvegarde/sauvegarder.sh", "verifier"]
+      interval: 5m
+      timeout: 10s
+      start_period: 2m
+      retries: 2
+
+volumes:
+  pgdata:
+    name: tantana_prod_pgdata

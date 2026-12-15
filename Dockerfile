@@ -1,5 +1,6 @@
 # ---------- Étape 1 : compilation du war ----------
-FROM eclipse-temurin:17-jdk AS build
+# Le war ne dépend pas du processeur : compiler sur celui du poste, même pour une image amd64
+FROM --platform=$BUILDPLATFORM eclipse-temurin:17-jdk AS build
 WORKDIR /build
 
 # Dépendances d'abord (mises en cache tant que le pom ne change pas)

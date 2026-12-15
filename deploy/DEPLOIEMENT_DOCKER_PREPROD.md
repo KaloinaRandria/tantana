@@ -90,7 +90,7 @@ Build en deux étapes : compilation Maven, puis image d'exécution légère (JRE
 
 ```dockerfile
 # ---------- Étape 1 : compilation du war ----------
-FROM eclipse-temurin:17-jdk AS build
+FROM --platform=$BUILDPLATFORM eclipse-temurin:17-jdk AS build
 WORKDIR /build
 
 # Dépendances d'abord (mises en cache tant que le pom ne change pas)
@@ -518,5 +518,5 @@ Après un `down -v`, le prochain `up -d` recrée la base vide, rejoue `01_extens
 1. Commiter `Dockerfile`, `.dockerignore`, `docker-compose.preprod.yml` et `docker/` (jamais `.env`).
 2. Ajouter un proxy HTTPS (Caddy) pour retrouver le cookie `Secure` de la production.
 3. Envisager `spring-boot-starter-actuator` (`/actuator/health`) pour un vrai `healthcheck` de l'application.
-4. Décliner le même compose pour la production (`docker-compose.prod.yml`, base `TANTANA_PROD`) une fois la préprod validée.
+4. Passer en production chez le client : `deploy/DEPLOIEMENT_DOCKER_PROD.md`.
 5. Mettre à jour `docs/Documentation_Tantana.xlsx` (`docs/generer_documentation.py`) avec la procédure retenue.

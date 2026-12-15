@@ -30,6 +30,8 @@ Pas de linter configuré. La seule suite de tests est `TantanaApplicationTests` 
 
 Guide : `deploy/DEPLOIEMENT_DOCKER_PREPROD.md` ; pile `docker-compose.preprod.yml` (`db`, `app`, `sauvegarde`). Le service `sauvegarde` exécute `docker/sauvegarde/sauvegarder.sh` : `pg_dump` chaque vendredi à 20 h dans `docker-data/backups`, 12 semaines conservées, rattrapage au démarrage. Garder la même version de PostgreSQL pour `db` et `sauvegarde`.
 
+Production chez le client (PC Windows + Docker Desktop, réseau local, sans code source) : guide `deploy/DEPLOIEMENT_DOCKER_PROD.md`, pile `docker-compose.prod.yml` (base `TANTANA_PROD`, sauvegarde quotidienne à 17 h). `deploy/prod/preparer_livraison.sh <version>` construit les images `linux/amd64` et `livraison/tantana-<version>.zip` ; `deploy/prod/installer.ps1` (texte sans accents, PowerShell 5.1) sert à l'installation et aux mises à jour, et doit rester relançable.
+
 ## Base de données (Flyway)
 
 - `db/migration/V<n>__*.sql` : migrations versionnées. Toute modification de schéma = nouvelle migration `V<n+1>` ; ne jamais éditer une migration déjà appliquée.
